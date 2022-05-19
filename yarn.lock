@@ -66,9 +66,9 @@
     lodash "^4.17.15"
     tmp-promise "^3.0.2"
 
-"@playwright/test@^1.21.1":
+"@playwright/test@^1.22.1":
   version "1.22.1"
-  resolved "https://registry.npmjs.org/@playwright/test/-/test-1.22.1.tgz#78b4a7c13d8a7a0c6432672571d70c4d3963f027"
+  resolved "https://registry.yarnpkg.com/@playwright/test/-/test-1.22.1.tgz#78b4a7c13d8a7a0c6432672571d70c4d3963f027"
   integrity sha512-8ouMBUboYslHom41W8bnSEn0TwlAMHhCACwOZeuiAgzukj7KobpZ+UBwrGE0jJ0UblJbKAQNRHXL+z7sDSkb6g==
   dependencies:
     playwright-core "1.22.1"
