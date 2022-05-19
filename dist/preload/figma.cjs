@@ -1,0 +1,10 @@
+"use strict";
+window.onload = function() {
+  fetchRencet();
+};
+function fetchRencet() {
+  fetch("https://www.figma.com/api/recent_files?org_id=null").then((r) => {
+    return r.json();
+  }).then(console.log).catch(console.error);
+}
+//# sourceMappingURL=data:application/json;charset=utf-8;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiZmlnbWEuY2pzIiwic291cmNlcyI6WyIuLi8uLi9wYWNrYWdlcy9wcmVsb2FkL2ZpZ21hLnRzIl0sInNvdXJjZXNDb250ZW50IjpbIndpbmRvdy5vbmxvYWQgPSBmdW5jdGlvbiAoKSB7XG4gIGZldGNoUmVuY2V0KClcbn1cblxuZnVuY3Rpb24gZmV0Y2hSZW5jZXQoKSB7XG4gIGZldGNoKFwiaHR0cHM6Ly93d3cuZmlnbWEuY29tL2FwaS9yZWNlbnRfZmlsZXM/b3JnX2lkPW51bGxcIilcbiAgLnRoZW4ociA9PntcbiAgICByZXR1cm4gci5qc29uKClcbiAgfSlcbiAgLnRoZW4oY29uc29sZS5sb2cpXG4gIC5jYXRjaChjb25zb2xlLmVycm9yKVxufSJdLCJuYW1lcyI6W10sIm1hcHBpbmdzIjoiO0FBQUEsT0FBTyxTQUFTLFdBQVk7QUFDZDtBQUNkO0FBRUEsdUJBQXVCO0FBQ2YsUUFBQSxvREFBb0QsRUFDekQsS0FBSyxDQUFJLE1BQUE7QUFDUixXQUFPLEVBQUU7RUFBSyxDQUNmLEVBQ0EsS0FBSyxRQUFRLEdBQUcsRUFDaEIsTUFBTSxRQUFRLEtBQUs7QUFDdEI7In0=
