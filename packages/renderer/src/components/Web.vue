@@ -9,14 +9,16 @@
     <div>
       <button @click="sendToFigma('fetchRencet', {})">fetchRencet</button>
       <button @click="sendToFigma('fetchUserState', {})">fetchUserState</button>
+      <button @click="diffFile">diffFile</button>
+      <span style="text-align:left">total:{{ fileList.length }}</span>
     </div>
-    <h2>teams</h2>
+    <h2 style="text-align:left">teams</h2>
     <ul class='teams' v-if='teams.length > 0'>
       <li v-for='item in teams' :key='item.id'>{{ item.name }}</li>
     </ul>
-    <h2>folders</h2>
+    <h2 style="text-align:left">folders</h2>
     <ul class='folder' v-if='folderList.length > 0'>
-      <li v-for='item in folderList' :key='item.id'>{{ item.name }} count:
+      <li v-for='item in folderList' :key='item.id'>{{ item.name }} id:{{item.id}} count:
         <b>{{ getFileByFolderId(item.id).length }}</b>
         <button @click="sendToFigma('fetchFileByFolderId', { id: item.id })">fetch</button>
         <ol v-if='getFileByFolderId(item.id).length'>
@@ -25,7 +27,7 @@
       </li>
 
     </ul>
-    <h2>recents {{ rencentLen }} <button @click="showRecent = !showRecent">toggle</button> </h2>
+    <h2 style="text-align:left">recents {{ rencentLen }} <button @click="showRecent = !showRecent">toggle</button> </h2>
     <ul class='recent' v-if='rencentLen > 0 && showRecent'>
       <li v-for='item in getRecentFiles()' :key='item.key'>{{ item.name }}</li>
     </ul>
@@ -33,13 +35,13 @@
 </template>
 
 <script lang="ts" setup>
-import { deferredComputed } from '@vue/reactivity';
 import { ipcRenderer } from 'electron'
 import { onMounted, ref, nextTick, computed } from 'vue'
 
 interface fileItem {
   name: string,
   key: string,
+  is_favorited: boolean,
   downloadState?: string,
   folder_id: string,
   is_recent?: boolean,
@@ -110,7 +112,8 @@ onMounted(() => {
               is_recent: true,
               key: item.key,
               name: item.name,
-              folder_id: item.folder_id
+              folder_id: item.folder_id,
+              is_favorited: item.is_favorited,
             }
             fileList.value.push(f)
           } else {
@@ -142,7 +145,7 @@ onMounted(() => {
         const files: fileItem[] = []
         data.meta.files.forEach((f: any) => {
           if (!findListByKey(f.key)) {
-            fileList.value.push({ key: f.key, name: f.name, folder_id: f.folder_id })
+            fileList.value.push({ key: f.key, name: f.name, folder_id: f.folder_id, is_favorited: f.is_favorited })
           }
         })
       }
@@ -170,7 +173,37 @@ function getFileByFolderId(id: string) {
 }
 
 function findListByKey(k: string) {
-  const item = fileList.value.find(item => item.key == k) 
+  const item = fileList.value.find(item => item.key == k)
   return item
+}
+// 当一个文件被处于 is_favorited状态时
+// 可能会呈现在 recent 接口中，但是 https://www.figma.com/api/user/state 中拿不到所有文件夹
+function diffFile() {
+  const folderIds = {}
+  const recents = {}
+  const noShowFiles = {}
+  folderList.value.forEach(folder => {
+    console.log('folder name', folder.name, 'is draft ', folder.is_draft)
+    const ls = getFileByFolderId(folder.id)
+    ls.forEach(item => {
+      folderIds[item.key] = true
+    })
+  })
+  getRecentFiles().forEach(f => {
+    recents[f.key] = true
+  })
+
+  fileList.value.forEach(f => {
+    if (!recents[f.key]) {
+      noShowFiles[f.key] = f
+    }
+    if (!folderIds[f.key]) {
+      noShowFiles[f.key] = f
+    }
+  })
+
+  console.log(`file in folder total ${Object.keys(folderIds).length}`)
+  console.log(`file in recent total ${Object.keys(recents).length}`)
+  console.log(`no show file total ${Object.keys(noShowFiles).length} ${JSON.stringify(noShowFiles, null, 2)}`)
 }
 </script>
