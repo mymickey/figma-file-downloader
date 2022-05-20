@@ -1,7 +1,8 @@
+import { json } from 'body-parser'
 import { app, BrowserWindow, shell, ipcMain, session } from 'electron'
 import { release } from 'os'
 import { join } from 'path'
-
+const figmaEventName = 'figma-page-msg' // figma 官方网页 preload 中提供的数据
 // Disable GPU Acceleration for Windows 7
 if (release().startsWith('6.1')) app.disableHardwareAcceleration()
 
@@ -23,7 +24,7 @@ async function createWindow() {
       preload: join(__dirname, '../preload/index.cjs'),
       nodeIntegration: true,
       contextIsolation: false,
-      webviewTag:true,
+      webviewTag: true,
     },
   })
 
@@ -66,6 +67,12 @@ app.whenReady().then(createWindow)
       item.setSavePath(`/Users/mickey/work/git/github/electron-vite-vue/electron-vite-vue/figma/${filename}`)
     })
   })
+  .then(() => [
+    win?.webContents.on('dom-ready', () => {
+      win?.webContents.send('figma-preload', 'file:' + join(__dirname, '../preload/figma.cjs'))
+    })
+
+  ])
 
 app.on('window-all-closed', () => {
   win = null
@@ -89,23 +96,7 @@ app.on('activate', () => {
   }
 })
 function openDetail(link: string, p: BrowserWindow) {
-  win && win.webContents.send('login-success', 'file:'+join(__dirname, '../preload/figma.cjs'))
-  // const child = new BrowserWindow({
-  //   parent: p,
-  //   show: false,
-  //   height: 860,
-  //   width: 1024,
-  //   webPreferences: {
-  //     preload: join(__dirname, '../preload/detail.cjs'),
-  //     nodeIntegration: true,
-  //     contextIsolation: false,
-  //   },
-  // })
-  // child.once('ready-to-show', () => {
-  //   child.show()
-  // })
-  // child.loadURL(link)
-  // return child
+  win && win.webContents.send('login-success', 'ok')
 }
 function createChildWindow(p: BrowserWindow) {
   const child = new BrowserWindow({ parent: p, show: false, height: 520, width: 500 })
@@ -123,6 +114,27 @@ function tryOpenFigmaMain(url: string, p: BrowserWindow) {
   }
   console.log('isLogin', { isLogin, url })
 }
+
+ipcMain.on(figmaEventName, (event, jsonData) => {
+  if (jsonData.err) {
+    console.log(`${figmaEventName} err ${jsonData.err}`)
+    event.returnValue = 'ok'
+    return
+  }
+  if (jsonData.body.error) {
+    console.log(`${figmaEventName} body err ${jsonData.body.error}`)
+    event.returnValue = 'ok'
+    return
+  }
+  try {
+    win?.webContents.send(figmaEventName, jsonData)
+    console.log(`main receive ${figmaEventName} ${jsonData.actionId} success`)
+    event.returnValue = 'ok'
+  } catch (e) {
+    console.error(`main receive ${figmaEventName} err ${jsonData}`)
+    event.returnValue = 'fail'
+  }
+})
 ipcMain.on('open-window', (event, link) => {
   let oldLink = link
   if (win) {

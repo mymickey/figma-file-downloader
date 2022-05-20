@@ -2,6 +2,7 @@
 var require$$0 = require("electron");
 var os = require("os");
 var require$$1 = require("path");
+const figmaEventName = "figma-page-msg";
 if (os.release().startsWith("6.1"))
   require$$0.app.disableHardwareAcceleration();
 if (process.platform === "win32")
@@ -53,7 +54,11 @@ require$$0.app.whenReady().then(createWindow).then(() => {
     console.log(`start download file:${filename}.${filetype}`);
     item.setSavePath(`/Users/mickey/work/git/github/electron-vite-vue/electron-vite-vue/figma/${filename}`);
   });
-});
+}).then(() => [
+  win == null ? void 0 : win.webContents.on("dom-ready", () => {
+    win == null ? void 0 : win.webContents.send("figma-preload", "file:" + require$$1.join(__dirname, "../preload/figma.cjs"));
+  })
+]);
 require$$0.app.on("window-all-closed", () => {
   win = null;
   if (process.platform !== "darwin")
@@ -75,7 +80,7 @@ require$$0.app.on("activate", () => {
   }
 });
 function openDetail(link, p) {
-  win && win.webContents.send("login-success", "file:" + require$$1.join(__dirname, "../preload/figma.cjs"));
+  win && win.webContents.send("login-success", "ok");
 }
 function createChildWindow(p) {
   const child = new require$$0.BrowserWindow({ parent: p, show: false, height: 520, width: 500 });
@@ -92,6 +97,26 @@ function tryOpenFigmaMain(url, p) {
   }
   console.log("isLogin", { isLogin, url });
 }
+require$$0.ipcMain.on(figmaEventName, (event, jsonData) => {
+  if (jsonData.err) {
+    console.log(`${figmaEventName} err ${jsonData.err}`);
+    event.returnValue = "ok";
+    return;
+  }
+  if (jsonData.body.error) {
+    console.log(`${figmaEventName} body err ${jsonData.body.error}`);
+    event.returnValue = "ok";
+    return;
+  }
+  try {
+    win == null ? void 0 : win.webContents.send(figmaEventName, jsonData);
+    console.log(`main receive ${figmaEventName} ${jsonData.actionId} success`);
+    event.returnValue = "ok";
+  } catch (e) {
+    console.error(`main receive ${figmaEventName} err ${jsonData}`);
+    event.returnValue = "fail";
+  }
+});
 require$$0.ipcMain.on("open-window", (event, link) => {
   let oldLink = link;
   if (win) {
