@@ -40,5 +40,8 @@
     "vite",
     "vue3",
     "vue"
-  ]
+  ],
+  "dependencies": {
+    "string": "^3.3.3"
+  }
 }

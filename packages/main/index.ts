@@ -1,7 +1,9 @@
-import { json } from 'body-parser'
-import { app, BrowserWindow, shell, ipcMain, session } from 'electron'
+
+import { app, BrowserWindow, shell, DownloadItem, ipcMain, session } from 'electron'
 import { release } from 'os'
-import { join } from 'path'
+import S from 'string'
+import { join, parse } from 'path'
+const allowDownloadPrefix = 'https://www.figma.com/file/'
 const figmaEventName = 'figma-page-msg' // figma 官方网页 preload 中提供的数据
 // Disable GPU Acceleration for Windows 7
 if (release().startsWith('6.1')) app.disableHardwareAcceleration()
@@ -61,14 +63,29 @@ async function createWindow() {
 app.whenReady().then(createWindow)
   .then(() => {
     session.defaultSession.on('will-download', (event, item, webContents) => {
-      const filename = item.getFilename()
-      const filetype = item.getMimeType()//.replace('.application', '')
+      const link = webContents.getURL()
+      if (!link.startsWith(allowDownloadPrefix)) {
+        console.error(`download err link ${link}`)
+        event.preventDefault()
+        return
+      }
+      const filenamefull = item.getFilename()
+      const size = item.getTotalBytes()
+      const filetype = item.getMimeType()
+      const filename = parse(filenamefull).name
+      const fileId = S(link).between(allowDownloadPrefix, '/').s
       console.log(`start download file:${filename}.${filetype}`)
       /**
        * 在 figmag preload 内部触发调用下载文件时候会触发下载保存弹层
        * 在此更换目录后会阻止默认的下载弹层 从而实现自动下载
        */
       item.setSavePath(`/Users/mickey/work/git/github/electron-vite-vue/electron-vite-vue/figma/${filename}`)
+      item.on('done', (event, state) => {
+        const body = { size, filename, downloadState: state, filenamefull, link, key: fileId }
+        console.log(`${filename} file download states ${JSON.stringify(body)}`)
+        // 数据发送到 main webview
+        win?.webContents.send(figmaEventName, { actionId: 'donwload-file', body })
+      })
     })
   })
   .then(() => [

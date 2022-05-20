@@ -1,7 +1,13 @@
 "use strict";
 var require$$0 = require("electron");
 var os = require("os");
+var S = require("string");
 var require$$1 = require("path");
+function _interopDefaultLegacy(e) {
+  return e && typeof e === "object" && "default" in e ? e : { "default": e };
+}
+var S__default = /* @__PURE__ */ _interopDefaultLegacy(S);
+const allowDownloadPrefix = "https://www.figma.com/file/";
 const figmaEventName = "figma-page-msg";
 if (os.release().startsWith("6.1"))
   require$$0.app.disableHardwareAcceleration();
@@ -49,10 +55,24 @@ async function createWindow() {
 }
 require$$0.app.whenReady().then(createWindow).then(() => {
   require$$0.session.defaultSession.on("will-download", (event, item, webContents) => {
-    const filename = item.getFilename();
+    const link = webContents.getURL();
+    if (!link.startsWith(allowDownloadPrefix)) {
+      console.error(`download err link ${link}`);
+      event.preventDefault();
+      return;
+    }
+    const filenamefull = item.getFilename();
+    const size = item.getTotalBytes();
     const filetype = item.getMimeType();
+    const filename = require$$1.parse(filenamefull).name;
+    const fileId = S__default["default"](link).between(allowDownloadPrefix, "/").s;
     console.log(`start download file:${filename}.${filetype}`);
     item.setSavePath(`/Users/mickey/work/git/github/electron-vite-vue/electron-vite-vue/figma/${filename}`);
+    item.on("done", (event2, state) => {
+      const body = { size, filename, downloadState: state, filenamefull, link, key: fileId };
+      console.log(`${filename} file download states ${JSON.stringify(body)}`);
+      win == null ? void 0 : win.webContents.send(figmaEventName, { actionId: "donwload-file", body });
+    });
   });
 }).then(() => [
   win == null ? void 0 : win.webContents.on("dom-ready", () => {

@@ -17,29 +17,33 @@
     <h2>folders</h2>
     <ul class='folder' v-if='folderList.length > 0'>
       <li v-for='item in folderList' :key='item.id'>{{ item.name }} count:
-      <b>{{ getFileByFolderId(item.id)?.files.length }}</b>
+        <b>{{ getFileByFolderId(item.id).length }}</b>
         <button @click="sendToFigma('fetchFileByFolderId', { id: item.id })">fetch</button>
-        <ol v-if='getFileByFolderId(item.id)?.files.length'>
-          <li v-for="file in getFileByFolderId(item.id)?.files" :key="file.key">{{ file.name }}</li>
+        <ol v-if='getFileByFolderId(item.id).length'>
+          <li v-for="file in getFileByFolderId(item.id)" :key="file.key">{{ file.name }}</li>
         </ol>
       </li>
 
     </ul>
-    <h2>recents {{ recentList.length }} <button @click="showRecent = !showRecent">toggle</button> </h2>
-    <ul class='recent' v-if='recentList.length > 0 && showRecent'>
-      <li v-for='item in recentList' :key='item.key'>{{ item.name }}</li>
+    <h2>recents {{ rencentLen }} <button @click="showRecent = !showRecent">toggle</button> </h2>
+    <ul class='recent' v-if='rencentLen > 0 && showRecent'>
+      <li v-for='item in getRecentFiles()' :key='item.key'>{{ item.name }}</li>
     </ul>
   </div>
 </template>
 
 <script lang="ts" setup>
+import { deferredComputed } from '@vue/reactivity';
 import { ipcRenderer } from 'electron'
-import { EventEmitter } from 'stream';
-import { onBeforeMount, onMounted, ref, nextTick } from 'vue'
+import { onMounted, ref, nextTick, computed } from 'vue'
 
 interface fileItem {
   name: string,
-  key: string
+  key: string,
+  downloadState?: string,
+  folder_id: string,
+  is_recent?: boolean,
+  size?: number,
 }
 interface folderItem {
   name: String,
@@ -52,22 +56,17 @@ interface teams {
   id: string,
   name: string
 }
-interface folderMapFiles {
-  id: string,
-  files: fileItem[],
-}
-const eventName = 'figma-page-msg'
 
+const eventName = 'figma-page-msg'
 const figmaPortalWebview = ref<HTMLInputElement | null>(null)
 const figmaLoginWebview = ref<HTMLInputElement | null>(null)
-const showFigmaPortalWebview = ref(true )
+const showFigmaPortalWebview = ref(true)
 const showFigmaLoginWebview = ref(false)
 const preloadFile = ref('')
-const recentList = ref<fileItem[]>([])
 const folderList = ref<folderItem[]>([])
+const fileList = ref<fileItem[]>([])
 const teams = ref<teams[]>([])
 const showRecent = ref(false)
-const folderMapToFiles = ref<folderMapFiles[]>([])
 
 function loginSuccess() {
   console.log('loginSuccess')
@@ -81,7 +80,7 @@ function isLoginOK(old: string, newer: string) {
 function detectFigmaLoginWebview() {
   figmaLoginWebview.value?.addEventListener('dom-ready', () => {
     let oldUrl = figmaLoginWebview.value.getURL()
-    figmaLoginWebview.value?.addEventListener('did-start-navigation', (event ) => {
+    figmaLoginWebview.value?.addEventListener('did-start-navigation', (event) => {
       const url = event.url
       if (isLoginOK(oldUrl, url)) {
         loginSuccess()
@@ -89,27 +88,35 @@ function detectFigmaLoginWebview() {
     })
   })
 }
-
+const rencentLen = computed(() => fileList.value.filter(item => item.is_recent).length)
 onMounted(() => {
   detectFigmaLoginWebview()
-  nextTick(() => {
-  })
 
   ipcRenderer.on('figma-preload', (e, arg) => {
     console.log('figma-preload args', arg)
     preloadFile.value = arg
   })
-  ipcRenderer.on('login-success', (e, arg) => {
-    console.log('login-success args', arg)
-    showFigmaPortalWebview.value = true
-  })
+
   ipcRenderer.on(eventName, (e, jsonData) => {
     console.log(`render receive data ${eventName} ${jsonData}`)
     const data = jsonData.body
     const actionId = jsonData.actionId
     if (actionId == 'recentFile') {
       if (data && data.meta && data.meta.recent_files) {
-        recentList.value = data.meta.recent_files
+        data.meta.recent_files.forEach((item: any) => {
+          const old = findListByKey(item.key)
+          if (!old) {
+            const f: fileItem = {
+              is_recent: true,
+              key: item.key,
+              name: item.name,
+              folder_id: item.folder_id
+            }
+            fileList.value.push(f)
+          } else {
+            old.is_recent = true
+          }
+        })
       } else {
         console.log(`${eventName} ${data} err `)
       }
@@ -131,19 +138,19 @@ onMounted(() => {
       }
     } else if (actionId == 'fileByFilderId') {
       if (data && data.meta) {
+        console.log(`receive ${data.meta.folder.name} count ${data.meta.files.length}`)
         const files: fileItem[] = []
         data.meta.files.forEach((f: any) => {
-          const file: fileItem = { key: f.key, name: f.name }
-          files.push(file)
+          if (!findListByKey(f.key)) {
+            fileList.value.push({ key: f.key, name: f.name, folder_id: f.folder_id })
+          }
         })
-
-        const item: folderMapFiles = {
-          id: data.meta.folder.id,
-          files: files
-        }
-        if (!getFileByFolderId(item.id)) {
-          folderMapToFiles.value.push(item)
-        }
+      }
+    } else if (actionId == 'donwload-file') {
+      const f = findListByKey(data.key)
+      if (f) {
+        f.downloadState = data.downloadState
+        console.log('file download state change', data.downloadState)
       }
     }
   })
@@ -155,8 +162,15 @@ function sendToFigma(actionId: string, data: Object) {
   // console.log(`sendToFigma result ${ok}`)
 }
 
+function getRecentFiles() {
+  return fileList.value.filter(item => item.is_recent)
+}
 function getFileByFolderId(id: string) {
-  return folderMapToFiles.value.find(item => item.id == id)
+  return fileList.value.filter(item => item.folder_id == id)
 }
 
+function findListByKey(k: string) {
+  const item = fileList.value.find(item => item.key == k) 
+  return item
+}
 </script>
