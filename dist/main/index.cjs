@@ -79,24 +79,6 @@ require$$0.app.on("activate", () => {
     createWindow();
   }
 });
-function openDetail(link, p) {
-  win && win.webContents.send("login-success", "ok");
-}
-function createChildWindow(p) {
-  const child = new require$$0.BrowserWindow({ parent: p, show: false, height: 520, width: 500 });
-  return child;
-}
-function tryOpenFigmaMain(url, p) {
-  const isLogin = url.indexOf("https://www.figma.com/finish_google_sso?") >= 0;
-  if (isLogin) {
-    const child = createChildWindow(p);
-    child.once("ready-to-show", () => {
-      child.show();
-    });
-    child.loadURL("https://www.figma.com/files/");
-  }
-  console.log("isLogin", { isLogin, url });
-}
 require$$0.ipcMain.on(figmaEventName, (event, jsonData) => {
   if (jsonData.err) {
     console.log(`${figmaEventName} err ${jsonData.err}`);
@@ -117,40 +99,4 @@ require$$0.ipcMain.on(figmaEventName, (event, jsonData) => {
     event.returnValue = "fail";
   }
 });
-require$$0.ipcMain.on("open-window", (event, link) => {
-  let oldLink = link;
-  if (win) {
-    const child = createChildWindow(win);
-    child.once("ready-to-show", () => {
-      child.show();
-    });
-    const contents = child.webContents;
-    contents.on("will-redirect", (e, url, isInPlace, isMainFrame) => {
-      console.log("will-redirect", url);
-      win && tryOpenFigmaMain(url, win);
-    });
-    child.loadURL(link);
-    setInterval(() => {
-      if (contents && !contents.isDestroyed()) {
-        let newLink = contents.getURL();
-        if (isLoginOK(oldLink, newLink)) {
-          loginSuccess();
-        }
-        if (newLink != oldLink) {
-          console.log("link become new", { newLink, oldLink });
-          oldLink = newLink;
-        }
-      }
-    }, 1e3);
-  }
-  console.log("open-window", link);
-  event.returnValue = "ok";
-});
-function isLoginOK(old, newer) {
-  return newer.indexOf("https://www.figma.com/files") >= 0 && old.indexOf("https://www.figma.com/login") >= 0;
-}
-function loginSuccess() {
-  console.log("loginSuccess");
-  win && openDetail();
-}
 //# sourceMappingURL=index.cjs.map

@@ -64,6 +64,10 @@ app.whenReady().then(createWindow)
       const filename = item.getFilename()
       const filetype = item.getMimeType()//.replace('.application', '')
       console.log(`start download file:${filename}.${filetype}`)
+      /**
+       * 在 figmag preload 内部触发调用下载文件时候会触发下载保存弹层
+       * 在此更换目录后会阻止默认的下载弹层 从而实现自动下载
+       */
       item.setSavePath(`/Users/mickey/work/git/github/electron-vite-vue/electron-vite-vue/figma/${filename}`)
     })
   })
@@ -95,25 +99,6 @@ app.on('activate', () => {
     createWindow()
   }
 })
-function openDetail(link: string, p: BrowserWindow) {
-  win && win.webContents.send('login-success', 'ok')
-}
-function createChildWindow(p: BrowserWindow) {
-  const child = new BrowserWindow({ parent: p, show: false, height: 520, width: 500 })
-  return child
-}
-function tryOpenFigmaMain(url: string, p: BrowserWindow) {
-  const isLogin = url.indexOf('https://www.figma.com/finish_google_sso?') >= 0
-  if (isLogin) {
-    const child = createChildWindow(p)
-
-    child.once('ready-to-show', () => {
-      child.show()
-    })
-    child.loadURL('https://www.figma.com/files/')
-  }
-  console.log('isLogin', { isLogin, url })
-}
 
 ipcMain.on(figmaEventName, (event, jsonData) => {
   if (jsonData.err) {
@@ -127,7 +112,7 @@ ipcMain.on(figmaEventName, (event, jsonData) => {
     return
   }
   try {
-    win?.webContents.send(figmaEventName, jsonData)
+    win?.webContents.send(figmaEventName, jsonData)// 将figma 主页preload 钩子提供的数据发送到 main webview
     console.log(`main receive ${figmaEventName} ${jsonData.actionId} success`)
     event.returnValue = 'ok'
   } catch (e) {
@@ -135,51 +120,5 @@ ipcMain.on(figmaEventName, (event, jsonData) => {
     event.returnValue = 'fail'
   }
 })
-ipcMain.on('open-window', (event, link) => {
-  let oldLink = link
-  if (win) {
-    const child = createChildWindow(win)
 
-    child.once('ready-to-show', () => {
-      child.show()
-    })
-    const contents = child.webContents
-    contents.on('will-redirect', (e, url, isInPlace, isMainFrame) => {
-      console.log('will-redirect', url)
-      win && tryOpenFigmaMain(url, win)
-    })
-
-    child.loadURL(link)
-    // contents.setWindowOpenHandler(({ url }) => {// 当页面中用户尝试点击任意 a 链接发生新建 tab 或者 window 的时候的处理器
-    //   setTimeout(() => {
-    //     if (child && !child.isDestroyed()) {
-    //       child.loadURL(url)// 在子窗口打开用户点击的链接
-    //     }
-    //   }, 0);
-    //   return { action: 'deny' }// 组织新创建打开链接
-    // })
-    setInterval(() => {
-      if (contents && !contents.isDestroyed()) {
-        let newLink = contents.getURL()
-        if (isLoginOK(oldLink, newLink)) {
-          loginSuccess()
-        }
-        if (newLink != oldLink) {
-          console.log('link become new', { newLink, oldLink })
-          oldLink = newLink
-        }
-      }
-    }, 1000)
-  }
-  console.log('open-window', link)
-  event.returnValue = 'ok'
-})
-function isLoginOK(old: string, newer: string) {
-  return newer.indexOf('https://www.figma.com/files') >= 0 && old.indexOf('https://www.figma.com/login') >= 0
-}
-function loginSuccess() {
-  console.log('loginSuccess')
-  const link = 'https://www.figma.com/file/6UuXi8KyYCohcc8jYlH3LY/haha123'
-  win && openDetail(link, win)
-}
 

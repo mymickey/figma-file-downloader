@@ -16,7 +16,8 @@
     </ul>
     <h2>folders</h2>
     <ul class='folder' v-if='folderList.length > 0'>
-      <li v-for='item in folderList' :key='item.id'>{{ item.name }} count:{{ getFileByFolderId(item.id)?.files.length }}
+      <li v-for='item in folderList' :key='item.id'>{{ item.name }} count:
+      <b>{{ getFileByFolderId(item.id)?.files.length }}</b>
         <button @click="sendToFigma('fetchFileByFolderId', { id: item.id })">fetch</button>
         <ol v-if='getFileByFolderId(item.id)?.files.length'>
           <li v-for="file in getFileByFolderId(item.id)?.files" :key="file.key">{{ file.name }}</li>
