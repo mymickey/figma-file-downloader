@@ -79,7 +79,7 @@ app.whenReady().then(createWindow)
        * 在 figmag preload 内部触发调用下载文件时候会触发下载保存弹层
        * 在此更换目录后会阻止默认的下载弹层 从而实现自动下载
        */
-      item.setSavePath(`/Users/mickey/work/git/github/electron-vite-vue/electron-vite-vue/figma/${filename}`)
+      item.setSavePath(`/Users/mickey/work/git/github/electron-vite-vue/electron-vite-vue/figma/${filenamefull}`)
       item.on('done', (event, state) => {
         const body = { size, filename, downloadState: state, filenamefull, link, key: fileId }
         console.log(`${filename} file download states ${JSON.stringify(body)}`)
