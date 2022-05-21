@@ -18,18 +18,28 @@
     </ul>
     <h2 style="text-align:left">folders</h2>
     <ul class='folder' v-if='folderList.length > 0'>
-      <li v-for='item in folderList' :key='item.id'>{{ item.name }} id:{{item.id}} count:
+      <li v-for='item in folderList' :key='item.id'>{{ item.name }} id:{{ item.id }} count:
         <b>{{ getFileByFolderId(item.id).length }}</b>
         <button @click="sendToFigma('fetchFileByFolderId', { id: item.id })">fetch</button>
         <ol v-if='getFileByFolderId(item.id).length'>
           <li v-for="file in getFileByFolderId(item.id)" :key="file.key">{{ file.name }}</li>
         </ol>
       </li>
-
+      <li>
+        favorite count :<b>{{ favorites.length }}</b>
+        <ol v-if='favorites.length'>
+          <li v-for="file in favorites" :key="file.key">{{ file.name }}</li>
+        </ol>
+      </li>
     </ul>
-    <h2 style="text-align:left">recents {{ rencentLen }} <button @click="showRecent = !showRecent">toggle</button> </h2>
-    <ul class='recent' v-if='rencentLen > 0 && showRecent'>
-      <li v-for='item in getRecentFiles()' :key='item.key'>{{ item.name }}</li>
+    <h2 style="text-align:left">recents {{ recentFiles.length }} <button
+        @click="showRecent = !showRecent">toggle</button> </h2>
+    <ul class='recent' v-if='recentFiles.length > 0 && showRecent'>
+      <li v-for='item in recentFiles' :key='item.key'>
+        {{ item.name }}
+        status:{{ item.dl_label() }}
+        <button @click="fileDlQueue(item.key)">dl</button>
+      </li>
     </ul>
   </div>
 </template>
@@ -37,37 +47,16 @@
 <script lang="ts" setup>
 import { ipcRenderer } from 'electron'
 import { onMounted, ref, nextTick, computed } from 'vue'
+import { useFileStore } from '../../store'
 
-interface fileItem {
-  name: string,
-  key: string,
-  is_favorited: boolean,
-  downloadState?: string,
-  folder_id: string,
-  is_recent?: boolean,
-  size?: number,
-}
-interface folderItem {
-  name: String,
-  id: string,
-  team_id: string,
-  team_name: string,
-  is_draft: boolean
-}
-interface teams {
-  id: string,
-  name: string
-}
-
+const { getters, state, dispatch } = useFileStore()
 const eventName = 'figma-page-msg'
 const figmaPortalWebview = ref<HTMLInputElement | null>(null)
 const figmaLoginWebview = ref<HTMLInputElement | null>(null)
 const showFigmaPortalWebview = ref(true)
 const showFigmaLoginWebview = ref(false)
 const preloadFile = ref('')
-const folderList = ref<folderItem[]>([])
-const fileList = ref<fileItem[]>([])
-const teams = ref<teams[]>([])
+
 const showRecent = ref(false)
 
 function loginSuccess() {
@@ -90,9 +79,24 @@ function detectFigmaLoginWebview() {
     })
   })
 }
-const rencentLen = computed(() => fileList.value.filter(item => item.is_recent).length)
-onMounted(() => {
+const folderList = computed(() => state.folderList)
+const fileList = computed(() => state.fileList)
+const teams = computed(() => state.teams)
+const favorites = computed(() => getters.favorites)
+const recentFiles = computed(() => getters.recentFiles)
+
+
+function getFileByFolderId(k: string) {
+  return getters.getFileByFolderId(k)
+}
+function fileDlQueue(k: string) {
+  dispatch('fileDlQueue', k)
+}
+
+onMounted(async () => {
   detectFigmaLoginWebview()
+  const preloadsOpt: any = await ipcRenderer.invoke('get-preloads')
+  preloadFile.value = preloadsOpt['figma']
 
   ipcRenderer.on('figma-preload', (e, arg) => {
     console.log('figma-preload args', arg)
@@ -106,55 +110,26 @@ onMounted(() => {
     if (actionId == 'recentFile') {
       if (data && data.meta && data.meta.recent_files) {
         data.meta.recent_files.forEach((item: any) => {
-          const old = findListByKey(item.key)
-          if (!old) {
-            const f: fileItem = {
-              is_recent: true,
-              key: item.key,
-              name: item.name,
-              folder_id: item.folder_id,
-              is_favorited: item.is_favorited,
-            }
-            fileList.value.push(f)
-          } else {
-            old.is_recent = true
-          }
+          dispatch('createFile', item)
+          dispatch('changeFileState', { is_recent: true, key: item.key })
         })
       } else {
         console.log(`${eventName} ${data} err `)
       }
     } else if (actionId == 'userState') {
       if (data && data.meta) {
-        const draftId = data.meta.drafts_folder_id
-        teams.value = data.meta.teams
-        folderList.value = data.meta.folders
-        folderList.value.forEach(folder => {
-          if (folder.id == draftId) {
-            folder.is_draft = true
-            folder.name = 'draft'
-          }
-          const tItem = teams.value.find((item) => item.id == folder.team_id)
-          if (tItem) {
-            folder.team_name = tItem.name
-          }
-        });
+        dispatch('createFolder', data.meta)
       }
     } else if (actionId == 'fileByFilderId') {
       if (data && data.meta) {
         console.log(`receive ${data.meta.folder.name} count ${data.meta.files.length}`)
-        const files: fileItem[] = []
-        data.meta.files.forEach((f: any) => {
-          if (!findListByKey(f.key)) {
-            fileList.value.push({ key: f.key, name: f.name, folder_id: f.folder_id, is_favorited: f.is_favorited })
-          }
+        data.meta.files.forEach((item: any) => {
+          dispatch('createFile', item)
         })
       }
     } else if (actionId == 'donwload-file') {
-      const f = findListByKey(data.key)
-      if (f) {
-        f.downloadState = data.downloadState
-        console.log('file download state change', data.downloadState)
-      }
+      dispatch('fileDlDone', data)
+      console.log(`file download state change key:${data.key} downloadState:${data.downloadState}`,)
     }
   })
 })
@@ -163,13 +138,6 @@ function sendToFigma(actionId: string, data: Object) {
   figmaPortalWebview.value.send('dispatch-to-figma', { actionId, body: data })
   // const ok = ipcRenderer.sendSync('dispatch-to-figma', )
   // console.log(`sendToFigma result ${ok}`)
-}
-
-function getRecentFiles() {
-  return fileList.value.filter(item => item.is_recent)
-}
-function getFileByFolderId(id: string) {
-  return fileList.value.filter(item => item.folder_id == id)
 }
 
 function findListByKey(k: string) {

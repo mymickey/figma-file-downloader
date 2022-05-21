@@ -4,31 +4,33 @@
 import HelloWorld from './components/HelloWorld.vue'
 import H1 from './components/H1.vue'
 import Web from './components/Web.vue'
-
-export default{
-  components:{
+import Dl from './components/DownloadFig.vue'
+export default {
+  components: {
     H1,
     Web,
     HelloWorld,
+    Dl,
   }
 }
 </script>
 
 <template>
-  <div class="logo-box">
-    <img style="height:140px;" src="./assets/electron.png" >
-    <span/>
-    <img style="height:140px;" src="./assets/vite.svg" >
-    <span/>
-    <img style="height:140px;" src="./assets/vue.png" >
-  </div>
+  <Dl></Dl>
+  <!-- <div class="logo-box">
+    <img style="height:140px;" src="./assets/electron.png">
+    <span />
+    <img style="height:140px;" src="./assets/vite.svg">
+    <span />
+    <img style="height:140px;" src="./assets/vue.png">
+  </div> -->
   <HelloWorld msg="Hello Vue 3 + TypeScript + Vite" />
-  <H1/>
+  <H1 />
   <div class="static-public">
     Place static files into the <code>src/renderer/public</code> folder
-    <img style="width:90px;" :src="'./images/node.png'" >
+    <img style="width:90px;" :src="'./images/node.png'">
   </div>
-  <Web/>
+  <Web />
 </template>
 
 <style>

@@ -89,9 +89,7 @@ app.whenReady().then(createWindow)
     })
   })
   .then(() => [
-    win?.webContents.on('dom-ready', () => {
-      win?.webContents.send('figma-preload', 'file:' + join(__dirname, '../preload/figma.cjs'))
-    })
+   
 
   ])
 
@@ -138,4 +136,12 @@ ipcMain.on(figmaEventName, (event, jsonData) => {
   }
 })
 
-
+// render 直接调用的函数
+ipcMain.handle('get-preloads', (event, someArgument) => {
+  const figma = 'file:' + join(__dirname, '../preload/figma.cjs')
+  const figmaDl = 'file:' + join(__dirname, '../preload/figmaDetail.cjs')
+  return {
+    'figma-dl': figmaDl,// 下载
+    'figma': figma,// 文件列表页
+  }
+})

@@ -9,7 +9,14 @@ export default defineConfig({
   mode: process.env.NODE_ENV,
   root: __dirname,
   plugins: [
-    vue(),
+    vue({
+      template: {
+        compilerOptions: {
+          // 将所有包含短横线的标签作为自定义元素处理
+          isCustomElement: tag => tag.includes('webview')
+        }
+      }
+    }),
     electron(),
     resolve(
       /**

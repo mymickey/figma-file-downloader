@@ -74,11 +74,7 @@ require$$0.app.whenReady().then(createWindow).then(() => {
       win == null ? void 0 : win.webContents.send(figmaEventName, { actionId: "donwload-file", body });
     });
   });
-}).then(() => [
-  win == null ? void 0 : win.webContents.on("dom-ready", () => {
-    win == null ? void 0 : win.webContents.send("figma-preload", "file:" + require$$1.join(__dirname, "../preload/figma.cjs"));
-  })
-]);
+}).then(() => []);
 require$$0.app.on("window-all-closed", () => {
   win = null;
   if (process.platform !== "darwin")
@@ -118,5 +114,13 @@ require$$0.ipcMain.on(figmaEventName, (event, jsonData) => {
     console.error(`main receive ${figmaEventName} err ${jsonData}`);
     event.returnValue = "fail";
   }
+});
+require$$0.ipcMain.handle("get-preloads", (event, someArgument) => {
+  const figma = "file:" + require$$1.join(__dirname, "../preload/figma.cjs");
+  const figmaDl = "file:" + require$$1.join(__dirname, "../preload/figmaDetail.cjs");
+  return {
+    "figma-dl": figmaDl,
+    "figma": figma
+  };
 });
 //# sourceMappingURL=index.cjs.map

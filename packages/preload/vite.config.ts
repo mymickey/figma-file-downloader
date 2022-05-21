@@ -15,7 +15,7 @@ export default defineConfig({
       input: {
         // multiple entry
         index: join(__dirname, 'index.ts'),
-        detail: join(__dirname, 'detail.ts'),
+        figmaDetail: join(__dirname, 'figma.detail.ts'),
         figma: join(__dirname, 'figma.ts'),
       },
       output: {
