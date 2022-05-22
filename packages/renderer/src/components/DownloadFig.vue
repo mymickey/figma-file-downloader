@@ -1,12 +1,14 @@
 <template>
   <div class='dl-fig' v-show="show">
-    <webview ref="wweb" :src="src" v-if="src" style="display:inline-flex; width:640px; height:480px"></webview>
+    <webview ref="wweb" :useragent="userAgent" :src="src" v-if="src"
+      style="display:inline-flex; width:640px; height:480px;position:flex;left:-11111px;top:-1111px"></webview>
   </div>
 </template>
 
 <script lang="ts">
+import { UA } from '../samples/utils'
 import { ipcRenderer } from 'electron'
-import { useFileStore } from '../../store'
+import { useFileStore, fileItem } from '../../store'
 import { mapState, mapActions } from 'vuex'
 import { defineComponent, ref } from 'vue'
 
@@ -27,7 +29,8 @@ export default defineComponent({
     return {
       show: true,
       preload: preloadsOpt['figma-dl'],
-      queue: []
+      queue: [],
+      userAgent: UA,
     }
   },
   watch: {
@@ -76,14 +79,15 @@ export default defineComponent({
   },
   methods: {
     onWebviewReady() {
-      this.$refs.wweb && this.$refs.wweb.addEventListener('dom-ready', () => {
-        console.log('ready webview for dl')
-        this.$refs.wweb.executeJavaScript(`
+      this.$refs.wweb && this.$refs.wweb.addEventListener('dom-ready', this.onWebviewReadyExec)
+    },
+    onWebviewReadyExec() {
+      console.log('ready webview for dl')
+      this.$refs.wweb && this.$refs.wweb.executeJavaScript(`
         setTimeout(()=>{
            window.DebuggingHelpers.saveLocalCopy()
         },1000)
       `)
-      })
     },
     addToQueue(ls: fileItem[]) {
       ls.forEach(f => {

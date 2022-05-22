@@ -5,6 +5,7 @@ import S from 'string'
 import { join, parse } from 'path'
 const allowDownloadPrefix = 'https://www.figma.com/file/'
 const figmaEventName = 'figma-page-msg' // figma 官方网页 preload 中提供的数据
+process.setMaxListeners(0)
 // Disable GPU Acceleration for Windows 7
 if (release().startsWith('6.1')) app.disableHardwareAcceleration()
 
@@ -22,6 +23,8 @@ let win: BrowserWindow | null = null
 async function createWindow() {
   win = new BrowserWindow({
     title: 'Main window',
+    width:1224,
+    height:600,
     webPreferences: {
       preload: join(__dirname, '../preload/index.cjs'),
       nodeIntegration: true,
@@ -80,7 +83,7 @@ app.whenReady().then(createWindow)
        * 在此更换目录后会阻止默认的下载弹层 从而实现自动下载
        */
       item.setSavePath(`/Users/mickey/work/git/github/electron-vite-vue/electron-vite-vue/figma/${filenamefull}`)
-      item.on('done', (event, state) => {
+      item.once('done', (event, state) => {
         const body = { size, filename, downloadState: state, filenamefull, link, key: fileId }
         console.log(`${filename} file download states ${JSON.stringify(body)}`)
         // 数据发送到 main webview

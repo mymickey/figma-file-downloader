@@ -3,15 +3,17 @@
 
 import { InjectionKey } from 'vue'
 import { createStore, Store, useStore } from 'vuex'
+import { boolean } from 'yargs'
+
 export const FILE_STATUS_DL_DEFAULT = 0 // 默认状态
 export const FILE_STATUS_DL_QUEUE = 1//  进入下载队列
 export const FILE_STATUS_DL_PROGRESS = 2//  下载中
 export const FILE_STATUS_DL_DONE = 3 // 下载完成
 export const FILE_STATUS_DL_ERR = 100// 下载发生了错误
 export const FILE_STATUS_DL_LABEL = {
-  [FILE_STATUS_DL_DEFAULT]:"default",
+  [FILE_STATUS_DL_DEFAULT]: "default",
   [FILE_STATUS_DL_QUEUE]: "queue",
-  [FILE_STATUS_DL_PROGRESS]:"progress",
+  [FILE_STATUS_DL_PROGRESS]: "progress",
   [FILE_STATUS_DL_DONE]: "done",
   [FILE_STATUS_DL_ERR]: "err"
 }
@@ -21,7 +23,8 @@ export interface State {
   count: number,
   fileList: fileItem[],
   folderList: folderItem[],
-  teams: team[]
+  teams: team[],
+  isLogin: boolean | null
 }
 
 export interface fileItem {
@@ -35,10 +38,10 @@ export interface fileItem {
   dl_status?: number,
   dl_label: () => string
   isQueue: () => boolean
-  isProgress :()=>boolean
+  isProgress: () => boolean
   isDone: () => boolean
-  isErr:()=>boolean,
-  isDefault:()=>boolean
+  isErr: () => boolean,
+  isDefault: () => boolean
 }
 interface folderItem {
   name: String,
@@ -63,8 +66,10 @@ export const store = createStore<State>({
     teams: [],
     fileList: [],
     folderList: [],
+    isLogin: null,
   },
   getters: {
+    isLogin(state) { return state.isLogin },
     count(state) {
       return state.count
     },
@@ -85,6 +90,9 @@ export const store = createStore<State>({
     }
   },
   mutations: {
+    setLogin(state, ok) {
+      state.isLogin = ok
+    },
     createFile(state, f: fileItem) {
       state.fileList.push(f)
     },
@@ -113,6 +121,9 @@ export const store = createStore<State>({
     },
   },
   actions: {
+    setLogin({ commit }, ok: boolean) {
+      commit('setLogin', ok)
+    },
     createFile({ commit }, f: any) {
       const old = this.getters.findFileByKey(f.key)
       if (!old) {
@@ -133,7 +144,7 @@ export const store = createStore<State>({
         commit('changeFileState', { key, dl_status: FILE_STATUS_DL_ERR, downloadState })
       }
     },
-    fileDlProgress({ commit },  key ) {
+    fileDlProgress({ commit }, key) {
       commit('changeFileState', { key, dl_status: FILE_STATUS_DL_PROGRESS })
     },
     fileDlErr({ commit }, key: string) {
@@ -158,10 +169,10 @@ function createFile(item: any) {
     is_recent: isRecent,
     dl_label: fileDlLabel,
     isQueue: isQueue,
-    isDone:isDone,
-    isErr:isErr,
-    isDefault:isDefault ,
-    isProgress:isProgress
+    isDone: isDone,
+    isErr: isErr,
+    isDefault: isDefault,
+    isProgress: isProgress
   } as fileItem
   return f
 }

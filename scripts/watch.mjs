@@ -42,7 +42,7 @@ function watchMain(server) {
         electronProcess = null
       }
 
-      electronProcess = spawn(electron, ['.'], { env })
+      electronProcess = spawn(electron, ['.', '--ignore-certificate-errors'], { env })
       electronProcess.on('exit', process.exit)
       // https://github.com/electron-vite/electron-vite-vue/pull/129
       electronProcess.stdout.on('data', (data) => {

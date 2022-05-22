@@ -1,11 +1,6 @@
 <template>
   <div class="webview-ct">
-    <webview ref="figmaPortalWebview" class='figma-portal' v-if="showFigmaPortalWebview && preloadFile"
-      style="display:inline-flex; width:640px; height:480px" src="https://www.figma.com/files" :preload="preloadFile">
-    </webview>
-    <webview ref="figmaLoginWebview" class='figma-login' allowpopups v-if="showFigmaLoginWebview"
-      style="display:inline-flex; width:640px; height:480px" src="https://www.figma.com/login">
-    </webview>
+    <FigmaPortal ref='figmaPortalWebview'></FigmaPortal>
     <div>
       <button @click="sendToFigma('fetchRencet', {})">fetchRencet</button>
       <button @click="sendToFigma('fetchUserState', {})">fetchUserState</button>
@@ -46,45 +41,19 @@
 
 <script lang="ts" setup>
 import { ipcRenderer } from 'electron'
-import { onMounted, ref, nextTick, computed } from 'vue'
+import { onMounted, ref, computed } from 'vue'
 import { useFileStore } from '../../store'
-
+import FigmaPortal from '../components/FIgmaPortal.vue'
 const { getters, state, dispatch } = useFileStore()
 const eventName = 'figma-page-msg'
-const figmaPortalWebview = ref<HTMLInputElement | null>(null)
-const figmaLoginWebview = ref<HTMLInputElement | null>(null)
-const showFigmaPortalWebview = ref(true)
-const showFigmaLoginWebview = ref(false)
-const preloadFile = ref('')
 
 const showRecent = ref(false)
-
-function loginSuccess() {
-  console.log('loginSuccess')
-  showFigmaPortalWebview.value = true
-  showFigmaLoginWebview.value = false
-}
-function isLoginOK(old: string, newer: string) {
-  console.log(`isLoginOK `, { old, newer })
-  return newer.indexOf('https://www.figma.com/files') >= 0 && old.indexOf('https://www.figma.com/login') >= 0
-}
-function detectFigmaLoginWebview() {
-  figmaLoginWebview.value?.addEventListener('dom-ready', () => {
-    let oldUrl = figmaLoginWebview.value.getURL()
-    figmaLoginWebview.value?.addEventListener('did-start-navigation', (event) => {
-      const url = event.url
-      if (isLoginOK(oldUrl, url)) {
-        loginSuccess()
-      }
-    })
-  })
-}
 const folderList = computed(() => state.folderList)
 const fileList = computed(() => state.fileList)
 const teams = computed(() => state.teams)
 const favorites = computed(() => getters.favorites)
 const recentFiles = computed(() => getters.recentFiles)
-
+const figmaPortalWebview = ref(null)
 
 function getFileByFolderId(k: string) {
   return getters.getFileByFolderId(k)
@@ -94,15 +63,6 @@ function fileDlQueue(k: string) {
 }
 
 onMounted(async () => {
-  detectFigmaLoginWebview()
-  const preloadsOpt: any = await ipcRenderer.invoke('get-preloads')
-  preloadFile.value = preloadsOpt['figma']
-
-  ipcRenderer.on('figma-preload', (e, arg) => {
-    console.log('figma-preload args', arg)
-    preloadFile.value = arg
-  })
-
   ipcRenderer.on(eventName, (e, jsonData) => {
     console.log(`render receive data ${eventName} ${jsonData}`)
     const data = jsonData.body
@@ -133,11 +93,9 @@ onMounted(async () => {
     }
   })
 })
-
+// 将 main render 的事件发到 figma webview
 function sendToFigma(actionId: string, data: Object) {
   figmaPortalWebview.value.send('dispatch-to-figma', { actionId, body: data })
-  // const ok = ipcRenderer.sendSync('dispatch-to-figma', )
-  // console.log(`sendToFigma result ${ok}`)
 }
 
 function findListByKey(k: string) {
