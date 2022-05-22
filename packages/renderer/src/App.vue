@@ -2,35 +2,33 @@
 // This starter template is using Vue 3 <script setup> SFCs
 // Check out https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup
 import HelloWorld from './components/HelloWorld.vue'
-import H1 from './components/H1.vue'
 import Web from './components/Web.vue'
 import Dl from './components/DownloadFig.vue'
+import Main from './components/Main.vue'
+import { init } from './samples/figmaPageMsg'
+import FigmaPortal from './components/FigmaPortal.vue'
 export default {
   components: {
-    H1,
     Web,
     HelloWorld,
     Dl,
+    FigmaPortal,
+    Main,
+  },
+  setup() {
+    init()
   }
 }
 </script>
 
 <template>
+  <FigmaPortal></FigmaPortal>
+
   <Dl></Dl>
-  <!-- <div class="logo-box">
-    <img style="height:140px;" src="./assets/electron.png">
-    <span />
-    <img style="height:140px;" src="./assets/vite.svg">
-    <span />
-    <img style="height:140px;" src="./assets/vue.png">
-  </div> -->
-  <HelloWorld msg="Hello Vue 3 + TypeScript + Vite" />
-  <H1 />
-  <div class="static-public">
-    Place static files into the <code>src/renderer/public</code> folder
-    <img style="width:90px;" :src="'./images/node.png'">
-  </div>
-  <Web />
+
+  <Main></Main>
+
+  <!-- <Web /> -->
 </template>
 
 <style>
@@ -40,7 +38,6 @@ export default {
   -moz-osx-font-smoothing: grayscale;
   text-align: center;
   color: #2c3e50;
-  margin-top: 60px;
 }
 
 .logo-box {

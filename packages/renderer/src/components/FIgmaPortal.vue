@@ -1,7 +1,6 @@
 <template>
   <webview :useragent="userAgent" ref="portalWebview" class='figma-portal' v-if="showPortal && preloadFile"
-    style="display:none; width:640px; height:480px" src="https://www.figma.com/files/recent"
-    :preload="preloadFile">
+    style="display:none; width:640px; height:480px" src="https://www.figma.com/files/recent" :preload="preloadFile">
   </webview>
   <webview :useragent="userAgent" ref="loginWebview" class='figma-login' allowpopups v-if="showLogin"
     style="display:inline-flex; width:640px; height:480px" src="https://www.figma.com/login">
@@ -10,7 +9,7 @@
 <script  >
 import { ipcRenderer } from 'electron'
 
-import { UA } from '../samples/utils'
+import { eventHub, UA } from '../samples/utils'
 import { mapGetters } from 'vuex'
 
 // const { getters, state, dispatch } = useFileStore()
@@ -41,6 +40,7 @@ export default {
   },
   mounted() {
     this.$nextTick(this.checkLogin)
+    eventHub.on('dispatch-to-figma', this.send)
   },
   methods: {
     checkLogin() {
@@ -85,9 +85,10 @@ export default {
       console.log(`isLoginOK `, { old, newer })
       return newer.indexOf('https://www.figma.com/files') >= 0 && old.indexOf('https://www.figma.com/login') >= 0
     },
-    send(eventName, opt) {
+    send(opt) {
+      console.log('dispatch-to-figma event send')
       if (this.$refs.portalWebview) {
-        this.$refs.portalWebview.send(eventName, opt)
+        this.$refs.portalWebview.send('dispatch-to-figma', opt)
       }
     }
   }
