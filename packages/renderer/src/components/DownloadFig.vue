@@ -5,16 +5,16 @@
   </div>
 </template>
 
-<script lang="ts">
+<script >
 import { UA } from '../samples/utils'
 import { ipcRenderer } from 'electron'
-import { useFileStore, fileItem } from '../../store'
+import { FILE_STATUS_DL_QUEUE, FILE_STATUS_DL_PROGRESS } from '../../store'
 import { mapState, mapActions } from 'vuex'
 import { defineComponent, ref } from 'vue'
 
-const preloadsOpt: any = await ipcRenderer.invoke('get-preloads')
-
-export default defineComponent({
+const preloadsOpt = await ipcRenderer.invoke('get-preloads')
+let self = null
+export default {
   mounted() {
     // const { getters, state, dispatch } = useFileStore()
 
@@ -22,7 +22,6 @@ export default defineComponent({
 
   },
   setup() {
-    const preload = ref<string>(preloadsOpt['fimag-dl'])
   },
   data() {
 
@@ -38,16 +37,16 @@ export default defineComponent({
       console.log('queue', this.queue.length)
     },
     list: {
-      handler(v: fileItem, old: fileItem) {
-        const wantLs = this.list.filter((item: fileItem) => { return item.isQueue() || item.isProgress() })
-        this.removeFromQueue()
-        if (this.queue.length == wantLs.length) {
-          this.queue = wantLs
-        } else if (this.queue.length < wantLs.length) {
-          this.addToQueue(wantLs)
+      handler(v, old) {
+        self = this
+      },
+      immediate: true,
+      deep: true,
+      onTrigger(e) {
+        if (self) {
+          self.onTrackFileChange(e)
         }
       },
-      deep: true
     },
     src(v, old) {
       if (old != v) {
@@ -78,6 +77,14 @@ export default defineComponent({
     }
   },
   methods: {
+    onTrackFileChange({ key, newValue, target }) {
+      if (key != "dl_status" || !newValue) { return }
+      if (newValue != FILE_STATUS_DL_QUEUE && newValue != FILE_STATUS_DL_PROGRESS) {
+        this.removeFromQueue(target.key)
+      } else if (newValue == FILE_STATUS_DL_QUEUE) {
+        this.addToQueue([target])
+      }
+    },
     onWebviewReady() {
       this.$refs.wweb && this.$refs.wweb.addEventListener('dom-ready', this.onWebviewReadyExec)
     },
@@ -89,7 +96,7 @@ export default defineComponent({
         },1000)
       `)
     },
-    addToQueue(ls: fileItem[]) {
+    addToQueue(ls) {
       ls.forEach(f => {
         const old = this.queue.find(item => item.key == f.key)
         if (!old) {
@@ -100,14 +107,13 @@ export default defineComponent({
     },
 
     // 移除已完成的 错误的 和普通的
-    removeFromQueue() {
-      const idx = this.queue.findIndex(item => item.isDone() || item.isErr() || item.isDefault())
-      if (idx >= 0) {
+    removeFromQueue(key) {
+      const idx = this.queue.findIndex((item) => item.key == key)
+      if (idx => 0) {
         const f = this.queue[idx]
         this.queue.splice(idx, 1)
-        this.removeFromQueue()
       }
     }
   }
-})
+}
 </script>

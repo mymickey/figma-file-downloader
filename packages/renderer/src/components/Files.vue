@@ -1,9 +1,27 @@
 <template>
-  <a-table :dataSource="fileList" :columns="columns" :pagination="false" :scroll="{ y: 'calc(100vh - 200px)' }" />
+  <a-table :dataSource="fileList" :columns="columns" :pagination="false" :scroll="{ y: 'calc(100vh - 200px)' }">
+    <template #bodyCell="{ column, record }">
+      <template v-if="column.key === 'folder_id'">
+        <span>
+          {{ record.folder_id }}
+        </span>
+      </template>
+      <template v-if="column.key === 'dl_label'">
+        <span>
+          {{ record.dl_label() }}
+        </span>
+      </template>
+      <template v-if="column.key === 'action'">
+        <span>
+          <a @click="$store.dispatch('fileDlQueue',record.key)">download</a>
+        </span>
+      </template>
+    </template>
+  </a-table>
 </template>
 
 <script>
-import { mapGetters,mapState } from 'vuex'
+import { mapGetters, mapState } from 'vuex'
 
 export default {
   data() {
@@ -15,12 +33,16 @@ export default {
           key: 'name',
         },
         {
-          title: 'status',
-          dataIndex: 'dl_status',
+          title: 'downloadState',
+          key: 'dl_label',
         },
         {
-          title: 'downloadState',
-          dataIndex: 'downloadState',
+          title: 'folder_id',
+          dataIndex: 'folder_id'
+        },
+        {
+          title: "action",
+          key: 'action'
         }
       ]
     }
@@ -28,5 +50,9 @@ export default {
   computed: {
     ...mapState(['fileList'])
   },
+  methods: {
+   
+  }
 }
+
 </script>

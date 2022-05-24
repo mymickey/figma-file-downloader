@@ -3,7 +3,6 @@
 
 import { InjectionKey } from 'vue'
 import { createStore, Store, useStore } from 'vuex'
-import { boolean } from 'yargs'
 
 export const FILE_STATUS_DL_DEFAULT = 0 // 默认状态
 export const FILE_STATUS_DL_QUEUE = 1//  进入下载队列
@@ -35,7 +34,7 @@ export interface fileItem {
   folder_id: string,
   is_recent?: boolean,
   size?: number,
-  dl_status?: number,
+  dl_status?: number, // 下载状态数字常量
   dl_label: () => string
   isQueue: () => boolean
   isProgress: () => boolean
@@ -176,7 +175,7 @@ function createFile(item: any) {
   } as fileItem
   return f
 }
-
+// 下载状态标签
 function fileDlLabel() {
   return FILE_STATUS_DL_LABEL[this.dl_status] || FILE_STATUS_DL_LABEL[FILE_STATUS_DL_DEFAULT]
 }
