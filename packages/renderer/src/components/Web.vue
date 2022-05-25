@@ -64,7 +64,7 @@ function fileDlQueue(k: string) {
 
 onMounted(async () => {
   ipcRenderer.on(eventName, (e, jsonData) => {
-    console.log(`render receive data ${eventName} ${jsonData}`)
+    console.log(`render receive data ${eventName} ${jsonData.actionId} ${jsonData}`)
     const data = jsonData.body
     const actionId = jsonData.actionId
     if (actionId == 'recentFile') {

@@ -86,7 +86,7 @@ export default {
       return newer.indexOf('https://www.figma.com/files') >= 0 && old.indexOf('https://www.figma.com/login') >= 0
     },
     send(opt) {
-      console.log('dispatch-to-figma event send')
+      console.log(`dispatch-to-figma event send ${opt.actionId}`)
       if (this.$refs.portalWebview) {
         this.$refs.portalWebview.send('dispatch-to-figma', opt)
       }

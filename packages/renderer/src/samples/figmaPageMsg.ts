@@ -7,7 +7,7 @@ export function init() {
   const { getters, state, dispatch } = storeOpt
   const eventName = 'figma-page-msg'
   ipcRenderer.on(eventName, (e, jsonData) => {
-    console.log(`render receive data ${eventName} ${jsonData}`)
+    console.log(`render receive data ${eventName} ${jsonData.actionId} ${jsonData}`)
     const data = jsonData.body
     const actionId = jsonData.actionId
     if (actionId == 'recentFile') {
@@ -33,6 +33,9 @@ export function init() {
     } else if (actionId == 'donwload-file') {
       dispatch('fileDlDone', data)
       console.log(`file download state change key:${data.key} downloadState:${data.downloadState}`,)
+    } else if (actionId == 'sessionState') {
+      dispatch('sessionState', data.meta)
+      console.log(`sessionState ${JSON.stringify(data)}`,)
     }
   })
 }

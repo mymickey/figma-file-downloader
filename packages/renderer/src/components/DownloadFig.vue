@@ -33,12 +33,9 @@ export default {
     }
   },
   watch: {
-    queue() {
-      console.log('queue', this.queue.length)
-    },
     list: {
       handler(v, old) {
-        self = this
+        self = this// onTrigger 中无法拿到 this
       },
       immediate: true,
       deep: true,

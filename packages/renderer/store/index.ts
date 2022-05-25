@@ -66,6 +66,7 @@ export const store = createStore<State>({
     fileList: [],
     folderList: [],
     isLogin: null,
+    sessionState: {},
   },
   getters: {
     isLogin(state) { return state.isLogin },
@@ -86,7 +87,7 @@ export const store = createStore<State>({
     },
     findFileByKey: (state: State) => (k: string): fileItem => {
       return state.fileList.find(item => item.key == k)
-    }
+    },
   },
   mutations: {
     setLogin(state, ok) {
@@ -118,10 +119,16 @@ export const store = createStore<State>({
         }
       }
     },
+    sessionState(state,data){
+      state.sessionState = data
+    }
   },
   actions: {
     setLogin({ commit }, ok: boolean) {
       commit('setLogin', ok)
+    },
+    sessionState({ commit }, data) {
+      commit('sessionState', data)
     },
     createFile({ commit }, f: any) {
       const old = this.getters.findFileByKey(f.key)

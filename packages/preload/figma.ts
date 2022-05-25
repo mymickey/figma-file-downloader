@@ -7,14 +7,17 @@ ipcRenderer.on(dispatchToFigma, onWebviewEvent)
 function onWebviewEvent(event: any, msg: any) {
   console.log(`onWebviewEvent ${msg.actionId} ${JSON.stringify(msg)}`)
   switch (msg.actionId) {
-    case 'fetchFileByFolderId':
+    case 'fetchFileByFolderId': // 根据文件夹id取文件
       fetchFileByFolderId(msg.body.id)
       break;
-    case 'fetchRencet':
+    case 'fetchRencet':// 取最近
       fetchRencet()
       break;
-    case 'fetchUserState':
+    case 'fetchUserState':// 取文件夹
       fetchUserState()
+      break;
+    case 'sessionState':
+      fetchSessionState()
       break;
     default:
       break;
@@ -60,6 +63,22 @@ function fetchFileByFolderId(folderId: string) {
       return r.json()
     })
     .then((result) => {
+      const ok = ipcRenderer.sendSync(eventName, { body: result, actionId })
+      console.log(`${actionId} result:${ok} data:${result}`)
+      return result
+    })
+    .catch((err) => {
+      sendErr(actionId, err.message)
+    })
+}
+
+function fetchSessionState() {
+  const actionId = 'sessionState'
+  return fetch('https://www.figma.com/api/session/state')
+    .then((r) => {
+      return r.json()
+    })
+    .then(result => {
       const ok = ipcRenderer.sendSync(eventName, { body: result, actionId })
       console.log(`${actionId} result:${ok} data:${result}`)
       return result
