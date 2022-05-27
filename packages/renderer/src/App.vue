@@ -1,32 +1,36 @@
-<script  lang="ts">
+<script >
 // This starter template is using Vue 3 <script setup> SFCs
 // Check out https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup
-import HelloWorld from './components/HelloWorld.vue'
-import Web from './components/Web.vue'
+// import HelloWorld from './components/HelloWorld.vue'
+// import Web from './components/Web.vue'
 import Dl from './components/DownloadFig.vue'
 import Main from './components/Main.vue'
 import { init } from './samples/figmaPageMsg'
-import FigmaPortal from './components/FigmaPortal.vue'
+import FigmaLogin from './components/FigmaLogin.vue'
+import { mapGetters, mapState } from 'vuex'
+
 export default {
   components: {
-    Web,
-    HelloWorld,
+    // Web,
+    // HelloWorld,
     Dl,
-    FigmaPortal,
+    FigmaLogin,
     Main,
   },
   setup() {
     init()
-  }
+  },
+  computed: {
+    ...mapState([ 'isLogin'])
+  },
 }
 </script>
 
 <template>
-  <FigmaPortal></FigmaPortal>
+  <FigmaLogin></FigmaLogin>
+  <Dl v-if="isLogin"></Dl>
 
-  <Dl></Dl>
-
-  <Main></Main>
+  <Main v-show="isLogin"></Main>
 
   <!-- <Web /> -->
 </template>

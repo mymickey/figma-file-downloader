@@ -11,7 +11,7 @@ import { ipcRenderer } from 'electron'
 import { FILE_STATUS_DL_QUEUE, FILE_STATUS_DL_PROGRESS } from '../../store'
 import { mapState, mapActions } from 'vuex'
 import { defineComponent, ref } from 'vue'
-
+import { isDev } from '../samples/utils'
 const preloadsOpt = await ipcRenderer.invoke('get-preloads')
 let self = null
 export default {
@@ -61,6 +61,7 @@ export default {
       if (this.queue[0]) {
         let c = this.queue[0]
         this.$store.dispatch('fileDlProgress', c.key)
+        this.detectIfTiemout(c.key)
         return c
       }
     },
@@ -110,6 +111,15 @@ export default {
         const f = this.queue[idx]
         this.queue.splice(idx, 1)
       }
+    },
+    detectIfTiemout(key) {
+      const t = isDev ? 10000 : 60000 * 2
+      setTimeout(() => {
+        const item = this.list.find(item => item.key == key)
+        if (!item.isDone()) {
+          this.$store.dispatch('fileDlErr', key)
+        }
+      }, t);// 两分钟如果超时则设置为默认状态
     }
   }
 }

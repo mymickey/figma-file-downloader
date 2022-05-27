@@ -119,7 +119,7 @@ export const store = createStore<State>({
         }
       }
     },
-    sessionState(state,data){
+    sessionState(state, data) {
       state.sessionState = data
     }
   },
@@ -178,7 +178,8 @@ function createFile(item: any) {
     isDone: isDone,
     isErr: isErr,
     isDefault: isDefault,
-    isProgress: isProgress
+    isProgress: isProgress,
+    ing: ing,
   } as fileItem
   return f
 }
@@ -200,4 +201,7 @@ function isErr() {
 }
 function isDefault() {
   return this.dl_status == FILE_STATUS_DL_DEFAULT
+}
+function ing() {// 下载进行中
+  return this.isProgress() || this.isQueue()
 }

@@ -13,7 +13,9 @@
       </template>
       <template v-if="column.key === 'action'">
         <span>
-          <a @click="$store.dispatch('fileDlQueue',record.key)">download</a>
+          <a v-if="!record.ing() && !record.isDone()" @click="$store.dispatch('fileDlQueue',record.key)">download</a>
+          <a-divider type="vertical" />
+          <a v-if="record.isDone()">view</a>
         </span>
       </template>
     </template>

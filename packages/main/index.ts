@@ -23,8 +23,8 @@ let win: BrowserWindow | null = null
 async function createWindow() {
   win = new BrowserWindow({
     title: 'Main window',
-    width:1224,
-    height:600,
+    width: 1224,
+    height: 600,
     webPreferences: {
       preload: join(__dirname, '../preload/index.cjs'),
       nodeIntegration: true,
@@ -62,7 +62,12 @@ async function createWindow() {
     return { action: 'deny' }
   })
 }
-
+function reportDownloadState(size, filename, downloadState, filenamefull, link, key) {
+  const body = { size, filename, downloadState, filenamefull, link, key }
+  console.log(`${filename} file download states ${JSON.stringify(body)}`)
+  // 数据发送到 main webview
+  win?.webContents.send(figmaEventName, { actionId: 'donwload-file', body })
+}
 app.whenReady().then(createWindow)
   .then(() => {
     session.defaultSession.on('will-download', (event, item, webContents) => {
@@ -84,15 +89,28 @@ app.whenReady().then(createWindow)
        */
       item.setSavePath(`/Users/mickey/work/git/github/electron-vite-vue/electron-vite-vue/figma/${filenamefull}`)
       item.once('done', (event, state) => {
-        const body = { size, filename, downloadState: state, filenamefull, link, key: fileId }
-        console.log(`${filename} file download states ${JSON.stringify(body)}`)
         // 数据发送到 main webview
-        win?.webContents.send(figmaEventName, { actionId: 'donwload-file', body })
+        reportDownloadState(size,filename,state,filenamefull,link,fileId)
+      })
+      item.on('updated', (event, state) => {
+        if (state === 'interrupted') {
+          // console.log('Download is interrupted but can be resumed')
+          reportDownloadState(size,filename,'interrupted',filenamefull,link,fileId)
+        } else if (state === 'progressing') {
+          if (item.isPaused()) {
+            // console.log('Download is paused')
+            reportDownloadState(size,filename,'paused',filenamefull,link,fileId)
+          } else {
+            const receivedBytes = item.getReceivedBytes()
+            const percent = parseInt(size / receivedBytes)
+            console.log(`${filenamefull} Received total:${size} bytes:${receivedBytes} precent: ${percent}`)
+          }
+        }
       })
     })
   })
   .then(() => [
-   
+
 
   ])
 
