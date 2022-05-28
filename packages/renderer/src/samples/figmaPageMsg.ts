@@ -35,7 +35,7 @@ export function init() {
       console.log(`file download state change key:${data.key} downloadState:${data.downloadState}`,)
     } else if (actionId == 'sessionState') {
       dispatch('sessionState', data.meta)
-      console.log(`sessionState ${JSON.stringify(data)}`,)
+      // console.log(`sessionState ${JSON.stringify(data)}`,)
     }
   })
 }

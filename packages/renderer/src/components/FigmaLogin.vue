@@ -1,7 +1,8 @@
 <template>
   <a-row class="login-ct">
     <a-col :span="12" class="login-btn-ct">
-      <a-button>to login</a-button>
+      <h1 class="product-title">Figma file master</h1>
+      <a-button>to go Figma login</a-button>
     </a-col>
     <a-col :span="12">
       <FigmaPortal></FigmaPortal>
@@ -29,6 +30,12 @@ export default {
     display: flex;
     justify-content: center;
     align-items: center;
+    border-right: 1px solid #a7a3a3;
+    .product-title {
+      position: absolute;
+      left: 20px;
+      top: 20px;
+    }
   }
 }
 </style>

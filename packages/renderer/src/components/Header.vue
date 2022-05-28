@@ -1,10 +1,14 @@
 <template>
-  <a-button @click="sendToFigma('fetchRencet', {})">fetchRencet</a-button>
-  <a-button @click="sendToFigma('fetchUserState', {})">fetchUserState</a-button>
-  <a-button @click="sendToFigma('sessionState', {})">fetchsessionState</a-button>
-  <span v-if="sessionState.users">{{ sessionState.users[0].name }}</span>
-  <!-- <a-button @click="diffFile">diffFile</a-button> -->
-  <span style="text-align:left">total:{{ fileList.length }}</span>
+  <div class="file-header">
+
+
+    <a-button @click="sendToFigma('fetchRencet', {})">fetchRencet</a-button>
+    <a-button @click="sendToFigma('fetchUserState', {})">fetchUserState</a-button>
+    <a-button @click="sendToFigma('sessionState', {})">fetchsessionState</a-button>
+    <span v-if="sessionState.users">{{ sessionState.users[0].name }}</span>
+    <!-- <a-button @click="diffFile">diffFile</a-button> -->
+    <span style="text-align:left">total:{{ fileList.length }}</span>
+  </div>
 </template>
 <script>
 import { mapGetters, mapState } from 'vuex'
@@ -42,3 +46,8 @@ export default {
   }
 }
 </script>
+<style lang="less" scoped>
+.file-header{
+  padding-top: 50px;
+}
+</style>

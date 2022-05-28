@@ -1,8 +1,15 @@
 // store.ts
 
 
+import { Interface } from 'readline'
 import { InjectionKey } from 'vue'
 import { createStore, Store, useStore } from 'vuex'
+
+export const SELECTED_ALL = 'all'
+export const SELECTED_RECENT = 'recent'
+export const SELECTED_DRAFT = 'draft'
+export const SELECTED_FAVORITE = 'favorite'
+export const SELECTED_FOLDER = 'folder'
 
 export const FILE_STATUS_DL_DEFAULT = 0 // 默认状态
 export const FILE_STATUS_DL_QUEUE = 1//  进入下载队列
@@ -16,14 +23,19 @@ export const FILE_STATUS_DL_LABEL = {
   [FILE_STATUS_DL_DONE]: "done",
   [FILE_STATUS_DL_ERR]: "err"
 }
-
+export interface SelectedFolder {
+  selected: string,
+  value: number
+}
 // 为 store state 声明类型
 export interface State {
   count: number,
   fileList: fileItem[],
   folderList: folderItem[],
   teams: team[],
-  isLogin: boolean | null
+  isLogin: boolean | null,
+  sessionState: any,
+  selectedFolder: SelectedFolder
 }
 
 export interface fileItem {
@@ -67,6 +79,7 @@ export const store = createStore<State>({
     folderList: [],
     isLogin: null,
     sessionState: {},
+    selectedFolder: { selected: SELECTED_ALL, value: 0 },
   },
   getters: {
     isLogin(state) { return state.isLogin },
@@ -82,12 +95,34 @@ export const store = createStore<State>({
     favorites(state: State) {
       return state.fileList.filter(item => item.is_favorited)
     },
+    drafts(state: State,getters ) {
+      const draft = state.folderList.find(item => item.is_draft)
+      if (draft){
+        return getters.getFileByFolderId(draft.id)
+      }
+      return []
+    },
     getFileByFolderId: (state: State) => (id: string): fileItem[] => {
       return state.fileList.filter(item => item.folder_id == id)
     },
     findFileByKey: (state: State) => (k: string): fileItem => {
       return state.fileList.find(item => item.key == k)
     },
+    currentList(state, getters) {
+      if (state.selectedFolder.selected == SELECTED_FOLDER) {
+        const folderId = state.selectedFolder.value
+        return getters.getFileByFolderId(folderId)
+      } else if (state.selectedFolder.selected == SELECTED_DRAFT) {
+        return getters.drafts
+      }
+      else if (state.selectedFolder.selected == SELECTED_FAVORITE) {
+        return getters.favorites
+      }
+      else if (state.selectedFolder.selected == SELECTED_RECENT) {
+        return getters.recentFiles
+      }
+      return state.fileList
+    }
   },
   mutations: {
     setLogin(state, ok) {
@@ -121,6 +156,9 @@ export const store = createStore<State>({
     },
     sessionState(state, data) {
       state.sessionState = data
+    },
+    selectedFolder(state, sel) {
+      state.selectedFolder = sel
     }
   },
   actions: {
@@ -158,6 +196,9 @@ export const store = createStore<State>({
     },
     fileDlQueue({ commit }, key: string) {
       commit('changeFileState', { key, dl_status: FILE_STATUS_DL_QUEUE })
+    },
+    selectedFolder({ commit }, sel: SelectedFolder) {
+      commit('selectedFolder', sel)
     }
   }
 })

@@ -1,5 +1,6 @@
 <template>
-  <a-table :dataSource="fileList" :columns="columns" :pagination="false" :scroll="{ y: 'calc(100vh - 200px)' }">
+  <a-table :dataSource="currentList" :columns="columns" :pagination="false" :scroll="{ y: 'calc(100vh - 137px)' }">
+
     <template #bodyCell="{ column, record }">
       <template v-if="column.key === 'folder_id'">
         <span>
@@ -13,7 +14,7 @@
       </template>
       <template v-if="column.key === 'action'">
         <span>
-          <a v-if="!record.ing() && !record.isDone()" @click="$store.dispatch('fileDlQueue',record.key)">download</a>
+          <a v-if="!record.ing() && !record.isDone()" @click="$store.dispatch('fileDlQueue', record.key)">download</a>
           <a-divider type="vertical" />
           <a v-if="record.isDone()">view</a>
         </span>
@@ -29,6 +30,11 @@ export default {
   data() {
     return {
       columns: [
+        {
+          title: 'index',
+          dataIndex: 'key',
+          customRender : ({text, record, index}) => index+1,
+        },
         {
           title: 'name',
           dataIndex: 'name',
@@ -50,10 +56,10 @@ export default {
     }
   },
   computed: {
-    ...mapState(['fileList'])
+    ...mapGetters(['currentList'])
   },
   methods: {
-   
+
   }
 }
 

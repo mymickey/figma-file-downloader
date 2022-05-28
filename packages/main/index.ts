@@ -25,6 +25,8 @@ async function createWindow() {
     title: 'Main window',
     width: 1224,
     height: 600,
+    titleBarStyle: 'hiddenInset',
+    transparent:true,
     webPreferences: {
       preload: join(__dirname, '../preload/index.cjs'),
       nodeIntegration: true,

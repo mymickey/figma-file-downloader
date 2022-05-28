@@ -7,8 +7,7 @@ import  './samples/node-api'
 
 import Antd from 'ant-design-vue';
 
-import 'ant-design-vue/dist/antd.css';
-
+import './fmaster.less'
 const app = createApp(App)
 
 app.use(store, key)

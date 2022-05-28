@@ -8,6 +8,18 @@ import pkg from '../../package.json'
 export default defineConfig({
   mode: process.env.NODE_ENV,
   root: __dirname,
+  resolve: {
+    alias: [
+      { find: /^~/, replacement: '' } // 解决 antd less import问题
+    ],
+  },
+  css: {
+    preprocessorOptions: {
+      less: {
+        javascriptEnabled: true,  // 解决 antd less import问题
+      },
+    }
+  },
   plugins: [
     vue({
       template: {
