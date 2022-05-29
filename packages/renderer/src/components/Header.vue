@@ -1,13 +1,18 @@
 <template>
   <div class="file-header">
 
-
+    <!-- 
     <a-button @click="sendToFigma('fetchRencet', {})">fetchRencet</a-button>
     <a-button @click="sendToFigma('fetchUserState', {})">fetchUserState</a-button>
-    <a-button @click="sendToFigma('sessionState', {})">fetchsessionState</a-button>
-    <span v-if="sessionState.users">{{ sessionState.users[0].name }}</span>
+    <a-button @click="sendToFigma('sessionState', {})">fetchsessionState</a-button> -->
     <!-- <a-button @click="diffFile">diffFile</a-button> -->
-    <span style="text-align:left">total:{{ fileList.length }}</span>
+    <!-- <span style="text-align:left">total:{{ fileList.length }}</span> -->
+    <div class="left">
+      all ({{fileList.length}})
+    </div>
+    <div class="right">
+      <a-button @click="syncAll">sync</a-button>
+    </div>
   </div>
 </template>
 <script>
@@ -25,11 +30,7 @@ export default {
       })
     },
     isLogin(v) {
-      v && this.$nextTick(() => {
-        this.sendToFigma('fetchRencet', {})
-        this.sendToFigma('fetchUserState', {})
-        this.sendToFigma('sessionState', {})
-      })
+      v && this.$nextTick(this.syncAll)
     }
   },
   mounted() {
@@ -37,6 +38,11 @@ export default {
   },
 
   methods: {
+    syncAll() {
+      this.sendToFigma('fetchRencet', {})
+      this.sendToFigma('fetchUserState', {})
+      this.sendToFigma('sessionState', {})
+    },
     sendToFigma(actionId, data) {
       eventHub.emit('dispatch-to-figma', { actionId, body: data })
     },
@@ -47,7 +53,10 @@ export default {
 }
 </script>
 <style lang="less" scoped>
-.file-header{
+.file-header {
   padding-top: 50px;
+  padding-bottom:20px ;
+  display: flex;
+  justify-content: space-between;
 }
 </style>

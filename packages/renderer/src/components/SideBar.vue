@@ -1,49 +1,55 @@
 <template>
-  <a-menu v-model:openKeys="openKeys" v-model:selectedKeys="selectedKeys"
-    style="height:100%;width: 100%;padding-top: 50px;overflow-x: hidden;" :mode="mode">
-    <a-menu-item :key="SELECTED_ALL">
-      <template #icon>
-        <ContainerOutlined />
-      </template>
-      All
-    </a-menu-item>
-    <a-menu-item :key="SELECTED_RECENT">
-      <template #icon>
-        <ClockCircleOutlined />
-      </template>
-      Recents
-    </a-menu-item>
-    <a-menu-item :key="SELECTED_DRAFT">
-      <template #icon>
-        <FileOutlined />
-      </template>
-      Drafts
-    </a-menu-item>
-    <a-menu-item :key="SELECTED_FAVORITE">
-      <template #icon>
-        <HeartOutlined />
-      </template>
-      Favorites
-    </a-menu-item>
-    <a-sub-menu key="team">
-      <template #icon>
-        <TeamOutlined />
-      </template>
-      <template #title>Teams</template>
-      <a-menu-item-group :key="item.id" v-for="item in teamsAndFolder">
-        <template #title>{{ item.name }}</template>
-        <a-menu-item :key="folder.id" v-for="folder in item.folders">{{ folder.name }}</a-menu-item>
-      </a-menu-item-group>
-    </a-sub-menu>
-    <a-divider />
-    <a-menu-item key="transfers">
-      <template #icon>
-        <DownloadOutlined />
-      </template>
-      Transfers
-    </a-menu-item>
-  </a-menu>
+  <div class="side-menu-ct">
+    <div class="side-menu-inner">
+      <a-menu v-model:selectedKeys="selectedKeys" class="side-menu" :mode="mode">
+        <a-menu-item :key="SELECTED_ALL">
+          <template #icon>
+            <ContainerOutlined />
+          </template>
+          All
+        </a-menu-item>
+        <a-menu-item :key="SELECTED_RECENT">
+          <template #icon>
+            <ClockCircleOutlined />
+          </template>
+          Recents
+        </a-menu-item>
+        <a-menu-item :key="SELECTED_DRAFT">
+          <template #icon>
+            <FileOutlined />
+          </template>
+          Drafts
+        </a-menu-item>
+        <a-menu-item :key="SELECTED_FAVORITE">
+          <template #icon>
+            <HeartOutlined />
+          </template>
+          Favorites
+        </a-menu-item>
+        <a-sub-menu key="team">
+          <template #icon>
+            <TeamOutlined />
+          </template>
+          <template #title>Teams</template>
+          <a-menu-item-group :key="item.id" v-for="item in teamsAndFolder">
+            <template #title>{{ item.name }}</template>
+            <a-menu-item :key="folder.id" v-for="folder in item.folders">{{ folder.name }}</a-menu-item>
+          </a-menu-item-group>
+        </a-sub-menu>
+        <a-divider />
+        <a-menu-item key="transfers">
+          <template #icon>
+            <DownloadOutlined />
+          </template>
+          Transfers
+        </a-menu-item>
+      </a-menu>
+    </div>
+    <div class="setting" :class="{ selected: selectedSetting }" @click="!selectedSetting && setSetting(true)">
+      <span v-if="sessionState.users">{{ sessionState.users[0].name }}</span>
+    </div>
 
+  </div>
 </template>
 <script >
 import { FileOutlined, ClockCircleOutlined, HeartOutlined, DownloadOutlined, TeamOutlined, ContainerOutlined } from '@ant-design/icons-vue';
@@ -64,7 +70,6 @@ export default {
       mode: 'inline',
       theme: 'light',
       selectedKeys: [SELECTED_ALL],
-      openKeys: [],
       SELECTED_ALL,
       SELECTED_DRAFT,
       SELECTED_FAVORITE,
@@ -73,6 +78,11 @@ export default {
     }
   },
   watch: {
+    selectedSetting(v) {
+      if (v) {
+        this.selectedKeys = []
+      }
+    },
     selectedKeys(ks) {
       if (ks && ks.length) {
         const k = ks[0]
@@ -83,11 +93,12 @@ export default {
         } else {
           this.$store.dispatch('selectedFolder', { selected: SELECTED_FOLDER, value: k })
         }
+        this.setSetting(false)
       }
     }
   },
   computed: {
-    ...mapState(['folderList', "teams"]),
+    ...mapState(['folderList', "teams", "selectedSetting", "sessionState"]),
     teamsAndFolder() {
       const teams = this.teams
       const folderList = this.folderList
@@ -106,5 +117,53 @@ export default {
       return ret
     }
   },
+  methods: {
+    setSetting(is) {
+      this.$store.dispatch('selectedSetting', is)
+    }
+  }
 }
 </script>
+<style lang="less">
+.side-menu-ct {
+  padding-top: 50px;
+  padding-bottom: 40px;
+  height: 100%;
+  background-color: #f5f5f6;
+  overflow: hidden;
+  position: relative;
+
+  .side-menu-inner {
+    overflow-x: hidden;
+    overflow-y: scroll;
+    height: 100%;
+
+    .side-menu {
+      width: 100%;
+      height: 100%;
+      background-color: transparent;
+    }
+  }
+
+  .setting {
+    // background-color: red;
+    cursor: pointer;
+    height: 39px;
+    width: 100%;
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    line-height: 39px;
+    border-top: 1px solid rgba(0, 0, 0, 0.06);
+
+    &:hover {
+      background-color: #e3e3e585;
+    }
+
+    &.selected {
+      background-color: #e3e3e5;
+    }
+  }
+}
+</style>

@@ -1,5 +1,5 @@
 <template>
-  <a-table :dataSource="currentList" :columns="columns" :pagination="false" :scroll="{ y: 'calc(100vh - 137px)' }">
+  <a-table :dataSource="currentList" :columns="columns" :pagination="false" :scroll="{ y: 'calc(100vh - 187px)' }">
 
     <template #bodyCell="{ column, record }">
       <template v-if="column.key === 'folder_id'">

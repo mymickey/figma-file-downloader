@@ -35,7 +35,8 @@ export interface State {
   teams: team[],
   isLogin: boolean | null,
   sessionState: any,
-  selectedFolder: SelectedFolder
+  selectedFolder: SelectedFolder,
+  selectedSetting: boolean
 }
 
 export interface fileItem {
@@ -80,6 +81,7 @@ export const store = createStore<State>({
     isLogin: null,
     sessionState: {},
     selectedFolder: { selected: SELECTED_ALL, value: 0 },
+    selectedSetting: false
   },
   getters: {
     isLogin(state) { return state.isLogin },
@@ -95,9 +97,9 @@ export const store = createStore<State>({
     favorites(state: State) {
       return state.fileList.filter(item => item.is_favorited)
     },
-    drafts(state: State,getters ) {
+    drafts(state: State, getters) {
       const draft = state.folderList.find(item => item.is_draft)
-      if (draft){
+      if (draft) {
         return getters.getFileByFolderId(draft.id)
       }
       return []
@@ -159,9 +161,15 @@ export const store = createStore<State>({
     },
     selectedFolder(state, sel) {
       state.selectedFolder = sel
+    },
+    selectedSetting(state, is) {
+      state.selectedSetting = is
     }
   },
   actions: {
+    selectedSetting({ commit }, is: boolean) {
+      commit('selectedSetting', is)
+    },
     setLogin({ commit }, ok: boolean) {
       commit('setLogin', ok)
     },
