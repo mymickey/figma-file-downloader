@@ -45,10 +45,6 @@ export default {
     left: 0;
     -webkit-app-region: drag;
   }
-
-  .file-sidebar {
-    background-color: #f5f5f6;
-  }
   .file-content{
     background-color: #fff;
     padding: 0px 38px;

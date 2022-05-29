@@ -35,16 +35,25 @@
         <a-menu-item :key="folder.id" v-for="folder in item.folders">{{ folder.name }}</a-menu-item>
       </a-menu-item-group>
     </a-sub-menu>
+    <a-divider />
+    <a-menu-item key="transfers">
+      <template #icon>
+        <DownloadOutlined />
+      </template>
+      Transfers
+    </a-menu-item>
   </a-menu>
+
 </template>
 <script >
-import { FileOutlined, ClockCircleOutlined, HeartOutlined, TeamOutlined, ContainerOutlined } from '@ant-design/icons-vue';
+import { FileOutlined, ClockCircleOutlined, HeartOutlined, DownloadOutlined, TeamOutlined, ContainerOutlined } from '@ant-design/icons-vue';
 import { mapState, mapGetters } from 'vuex'
 
 import { SELECTED_ALL, SELECTED_DRAFT, SELECTED_FAVORITE, SELECTED_FOLDER, SELECTED_RECENT } from '../../store'
 export default {
   components: {
     TeamOutlined,
+    DownloadOutlined,
     HeartOutlined,
     FileOutlined,
     ClockCircleOutlined,
@@ -67,7 +76,9 @@ export default {
     selectedKeys(ks) {
       if (ks && ks.length) {
         const k = ks[0]
-        if (k == SELECTED_ALL || k == SELECTED_FAVORITE || k == SELECTED_RECENT || k == SELECTED_DRAFT) {
+        if (k == 'transfers') {
+        }
+        else if (k == SELECTED_ALL || k == SELECTED_FAVORITE || k == SELECTED_RECENT || k == SELECTED_DRAFT) {
           this.$store.dispatch('selectedFolder', { selected: k })
         } else {
           this.$store.dispatch('selectedFolder', { selected: SELECTED_FOLDER, value: k })

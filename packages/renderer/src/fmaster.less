@@ -56,5 +56,27 @@ html {
 
 .ant-menu-item.ant-menu-item-active {
   // side bar item hover
-  background-color: #e3e3e585; 
+  background-color: #e3e3e585;
+}
+
+.ant-menu .ant-divider-horizontal {
+  // 菜单里面的分割线
+  width: 80%;
+  min-width: 80%;
+  margin-left: auto;
+  margin-right: auto;
+}
+.ant-menu-inline .ant-menu-item:not(:last-child),
+.ant-menu-inline > .ant-menu-item{
+  // sidebar 每个菜单项上下margin
+  margin-bottom: 0;
+  margin-top: 0;
+}
+.ant-menu::after{
+  // 消除子菜单可能出现的 不知为什么的边距
+  display: none;
+}
+.ant-menu.ant-menu-root{
+  // sidebar bg color
+  background-color: #f5f5f6;
 }
