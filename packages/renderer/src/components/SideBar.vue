@@ -86,9 +86,10 @@ export default {
     selectedKeys(ks) {
       if (ks && ks.length) {
         const k = ks[0]
+        this.$store.dispatch('selectedTransfer', false)
         if (k == 'transfers') {
-        }
-        else if (k == SELECTED_ALL || k == SELECTED_FAVORITE || k == SELECTED_RECENT || k == SELECTED_DRAFT) {
+          this.$store.dispatch('selectedTransfer', true)
+        } else if (k == SELECTED_ALL || k == SELECTED_FAVORITE || k == SELECTED_RECENT || k == SELECTED_DRAFT) {
           this.$store.dispatch('selectedFolder', { selected: k })
         } else {
           this.$store.dispatch('selectedFolder', { selected: SELECTED_FOLDER, value: k })

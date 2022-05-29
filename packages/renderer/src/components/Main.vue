@@ -6,11 +6,16 @@
         <SideBar class="file-sidebar"></SideBar>
       </a-layout-sider>
       <a-layout class="file-content">
-        <a-layout-content>
+        <a-layout-content v-show="!selectedSetting && !selectedTransfer">
           <Header></Header>
           <Files></Files>
         </a-layout-content>
-        <!-- <a-layout-footer>Footer</a-layout-footer> -->
+        <a-layout-content v-if="selectedSetting">
+          <Setting></Setting>
+        </a-layout-content>
+        <a-layout-content v-if="selectedTransfer">
+          <Transfer></Transfer>
+        </a-layout-content>
       </a-layout>
     </a-layout>
   </div>
@@ -20,11 +25,20 @@
 import Files from './Files.vue'
 import Header from './Header.vue'
 import SideBar from './SideBar.vue'
+import Setting from './Setting.vue'
+import Transfer from './Transfer.vue'
+import { mapState, mapGetters } from 'vuex'
+
 export default {
   components: {
+    Transfer,
     Files,
+    Setting,
     Header,
     SideBar
+  },
+  computed: {
+    ...mapState(['selectedSetting', 'selectedTransfer'])
   }
 }
 </script>
@@ -45,7 +59,8 @@ export default {
     left: 0;
     -webkit-app-region: drag;
   }
-  .file-content{
+
+  .file-content {
     background-color: #fff;
     padding: 0px 38px;
   }

@@ -36,7 +36,8 @@ export interface State {
   isLogin: boolean | null,
   sessionState: any,
   selectedFolder: SelectedFolder,
-  selectedSetting: boolean
+  selectedSetting: boolean,
+  selectedTransfer: boolean
 }
 
 export interface fileItem {
@@ -81,7 +82,8 @@ export const store = createStore<State>({
     isLogin: null,
     sessionState: {},
     selectedFolder: { selected: SELECTED_ALL, value: 0 },
-    selectedSetting: false
+    selectedSetting: false,
+    selectedTransfer: false,
   },
   getters: {
     isLogin(state) { return state.isLogin },
@@ -164,11 +166,23 @@ export const store = createStore<State>({
     },
     selectedSetting(state, is) {
       state.selectedSetting = is
+      if (is) {
+        state.selectedTransfer = false
+      }
+    },
+    selectedTransfer(state, is) {
+      state.selectedTransfer = is
+      if (is) {
+        state.selectedSetting = false
+      }
     }
   },
   actions: {
     selectedSetting({ commit }, is: boolean) {
       commit('selectedSetting', is)
+    },
+    selectedTransfer({ commit }, is: boolean) {
+      commit('selectedTransfer', is)
     },
     setLogin({ commit }, ok: boolean) {
       commit('setLogin', ok)
