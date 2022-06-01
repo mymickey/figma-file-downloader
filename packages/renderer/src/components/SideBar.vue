@@ -6,25 +6,42 @@
           <template #icon>
             <ContainerOutlined />
           </template>
-          All
+          <div>
+            <span>
+              All
+            </span>
+            <span class="folder-in-total">{{ fileTotal }}</span>
+          </div>
+
         </a-menu-item>
         <a-menu-item :key="SELECTED_RECENT">
           <template #icon>
             <ClockCircleOutlined />
           </template>
-          Recents
+          <span>
+            Recents
+          </span>
+          <span class="folder-in-total">{{ recentFiles.length }}</span>
         </a-menu-item>
         <a-menu-item :key="SELECTED_DRAFT">
           <template #icon>
             <FileOutlined />
           </template>
-          Drafts
+          <span>
+            Drafts
+          </span>
+          <span class="folder-in-total">{{ drafts.length }}</span>
         </a-menu-item>
         <a-menu-item :key="SELECTED_FAVORITE">
           <template #icon>
             <HeartOutlined />
           </template>
-          Favorites
+          <div>
+            <span>
+              Favorites
+            </span>
+            <span class="folder-in-total">{{ favorites.length }}</span>
+          </div>
         </a-menu-item>
         <a-sub-menu key="team">
           <template #icon>
@@ -33,7 +50,12 @@
           <template #title>Teams</template>
           <a-menu-item-group :key="item.id" v-for="item in teamsAndFolder">
             <template #title>{{ item.name }}</template>
-            <a-menu-item :key="folder.id" v-for="folder in item.folders">{{ folder.name }}</a-menu-item>
+            <a-menu-item :key="folder.id" v-for="folder in item.folders">
+             <span>
+              {{ folder.name }}
+            </span>
+            <span class="folder-in-total">{{ getFileByFolderId(folder.id).length }}</span>
+            </a-menu-item>
           </a-menu-item-group>
         </a-sub-menu>
         <a-divider />
@@ -100,6 +122,7 @@ export default {
   },
   computed: {
     ...mapState(['folderList', "teams", "selectedSetting", "sessionState"]),
+    ...mapGetters(["recentFiles", "favorites", "drafts", "fileTotal","getFileByFolderId"]),
     teamsAndFolder() {
       const teams = this.teams
       const folderList = this.folderList
@@ -143,6 +166,12 @@ export default {
       width: 100%;
       height: 100%;
       background-color: transparent;
+
+      .folder-in-total {
+        float: right;
+        color: gray;
+        font-size: 12px;
+      }
     }
   }
 
