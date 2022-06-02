@@ -69,3 +69,7 @@ npm create electron-vite
 
 - [sqlite3](https://www.npmjs.com/package/sqlite3)
 - [serialport](https://www.npmjs.com/package/serialport)
+
+
+**github action 打包教程**
+- [配置方案](https://zhuanlan.zhihu.com/p/164901026)

@@ -1,15 +1,14 @@
 // store.ts
 
 
-import { Interface } from 'readline'
 import { InjectionKey } from 'vue'
 import { createStore, Store, useStore } from 'vuex'
 
-export const SELECTED_ALL = 'all'
-export const SELECTED_RECENT = 'recent'
-export const SELECTED_DRAFT = 'draft'
-export const SELECTED_FAVORITE = 'favorite'
-export const SELECTED_FOLDER = 'folder'
+export const SELECTED_ALL = 'All'
+export const SELECTED_RECENT = 'Recents'
+export const SELECTED_DRAFT = 'Draft'
+export const SELECTED_FAVORITE = 'Favorite'
+export const SELECTED_FOLDER = 'Folder'
 
 export const FILE_STATUS_DL_DEFAULT = 0 // 默认状态
 export const FILE_STATUS_DL_QUEUE = 1//  进入下载队列
@@ -37,7 +36,9 @@ export interface State {
   sessionState: any,
   selectedFolder: SelectedFolder,
   selectedSetting: boolean,
-  selectedTransfer: boolean
+  selectedTransfer: boolean,
+  currentFolderTitle: string,
+  downloadPath: string,
 }
 
 export interface fileItem {
@@ -84,6 +85,9 @@ export const store = createStore<State>({
     selectedFolder: { selected: SELECTED_ALL, value: 0 },
     selectedSetting: false,
     selectedTransfer: false,
+    downloadState: '',
+    downloadPath: '',
+    currentFolderTitle: SELECTED_ALL,// 内容部分的大标题
   },
   getters: {
     isLogin(state) { return state.isLogin },
@@ -115,16 +119,22 @@ export const store = createStore<State>({
     currentList(state, getters) {
       if (state.selectedFolder.selected == SELECTED_FOLDER) {
         const folderId = state.selectedFolder.value
+        const folderItem = state.folderList.find(folder => folder.id == folderId)
+        state.currentFolderTitle = folderItem.name
         return getters.getFileByFolderId(folderId)
       } else if (state.selectedFolder.selected == SELECTED_DRAFT) {
+        state.currentFolderTitle = SELECTED_DRAFT
         return getters.drafts
       }
       else if (state.selectedFolder.selected == SELECTED_FAVORITE) {
+        state.currentFolderTitle = SELECTED_FAVORITE
         return getters.favorites
       }
       else if (state.selectedFolder.selected == SELECTED_RECENT) {
+        state.currentFolderTitle = SELECTED_RECENT
         return getters.recentFiles
       }
+      state.currentFolderTitle = SELECTED_ALL
       return state.fileList
     }
   },
@@ -175,9 +185,15 @@ export const store = createStore<State>({
       if (is) {
         state.selectedSetting = false
       }
+    },
+    setDownloadPath(state, downloadPath) {
+      state.downloadPath = downloadPath
     }
   },
   actions: {
+    setDownloadPath({ commit }, s) {
+      commit('setDownloadPath', s)
+    },
     selectedSetting({ commit }, is: boolean) {
       commit('selectedSetting', is)
     },

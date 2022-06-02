@@ -33,7 +33,7 @@ export default {
         this.showPortal = true
         this.showLogin = false
         this.$nextTick(this.detectPortalIsLogin)
-      } else if (v === false && old === null) { // 非常明确的状态告知已经是未登录状态
+      } else if (v === false || old === null ) { // 非常明确的状态告知已经是未登录状态
         this.showPortal = false
         this.showLogin = true
         this.$nextTick(this.detectloginWebview)

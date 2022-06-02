@@ -8,7 +8,8 @@
     <!-- <a-button @click="diffFile">diffFile</a-button> -->
     <!-- <span style="text-align:left">total:{{ fileList.length }}</span> -->
     <div class="left">
-      all ({{fileList.length}})
+      <!-- all ({{fileList.length}}) -->
+      <div class="title">{{currentFolderTitle}}</div>
     </div>
     <div class="right">
       <a-button @click="syncAll">sync</a-button>
@@ -21,7 +22,7 @@ import { eventHub } from '../samples/utils'
 
 export default {
   computed: {
-    ...mapState(['fileList', 'isLogin', 'folderList', 'sessionState'])
+    ...mapState(['fileList', 'isLogin', 'folderList', 'sessionState','currentFolderTitle'])
   },
   watch: {
     folderList(v) {
@@ -53,10 +54,5 @@ export default {
 }
 </script>
 <style lang="less" scoped>
-.file-header {
-  padding-top: 50px;
-  padding-bottom:20px ;
-  display: flex;
-  justify-content: space-between;
-}
+
 </style>

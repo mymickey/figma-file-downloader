@@ -70,7 +70,7 @@ export default {
       if (this.current) {
         s = `https://www.figma.com/file/${this.current.key}`
       }
-      console.log('download src change ', s)
+      console.log('current will download file src change ', s)
       return s
     }
   },

@@ -169,7 +169,7 @@ export default {
 
       .folder-in-total {
         float: right;
-        color: gray;
+        color: #80808094;
         font-size: 12px;
       }
     }

@@ -10,11 +10,14 @@
       <template v-if="column.key === 'dl_label'">
         <span>
           {{ record.dl_label() }}
+          <template v-if="record.downloadState">
+            ({{ record.downloadState }})
+          </template>
         </span>
       </template>
       <template v-if="column.key === 'action'">
         <span>
-          <a v-if="!record.ing() && !record.isDone()" @click="$store.dispatch('fileDlQueue', record.key)">download</a>
+          <a v-if="!record.ing() && !record.isDone()" @click="dlFileByKey(record.key)">download</a>
           <a-divider type="vertical" />
           <a v-if="record.isDone()">view</a>
         </span>
@@ -33,7 +36,7 @@ export default {
         {
           title: 'index',
           dataIndex: 'key',
-          customRender : ({text, record, index}) => index+1,
+          customRender: ({ text, record, index }) => index + 1,
         },
         {
           title: 'name',
@@ -59,7 +62,9 @@ export default {
     ...mapGetters(['currentList'])
   },
   methods: {
-
+    dlFileByKey(k) {
+      this.$store.dispatch('fileDlQueue', k)
+    }
   }
 }
 

@@ -1,11 +1,21 @@
 
-import { app, BrowserWindow, shell, DownloadItem, ipcMain, session } from 'electron'
+import { app, BrowserWindow, dialog, shell, DownloadItem, ipcMain, session } from 'electron'
 import { release } from 'os'
+import fs from 'fs'
 import S from 'string'
 import { join, parse } from 'path'
 const allowDownloadPrefix = 'https://www.figma.com/file/'
 const figmaEventName = 'figma-page-msg' // figma 官方网页 preload 中提供的数据
 process.setMaxListeners(0)
+let downloadPath = "";
+
+(function () {
+  try {
+    downloadPath = app.getPath('downloads')
+  } catch (e) {
+    console.error('downloadPath err', e)
+  }
+})()
 // Disable GPU Acceleration for Windows 7
 if (release().startsWith('6.1')) app.disableHardwareAcceleration()
 
@@ -26,7 +36,7 @@ async function createWindow() {
     width: 1224,
     height: 600,
     titleBarStyle: 'hiddenInset',
-    transparent:true,
+    transparent: true,
     webPreferences: {
       preload: join(__dirname, '../preload/index.cjs'),
       nodeIntegration: true,
@@ -64,8 +74,8 @@ async function createWindow() {
     return { action: 'deny' }
   })
 }
-function reportDownloadState(size, filename, downloadState, filenamefull, link, key) {
-  const body = { size, filename, downloadState, filenamefull, link, key }
+function reportDownloadState(size, filename, downloadState, filenamefull, link, key, savePath) {
+  const body = { size, filename, downloadState, filenamefull, link, key, savePath }
   console.log(`${filename} file download states ${JSON.stringify(body)}`)
   // 数据发送到 main webview
   win?.webContents.send(figmaEventName, { actionId: 'donwload-file', body })
@@ -79,36 +89,44 @@ app.whenReady().then(createWindow)
         event.preventDefault()
         return
       }
+
       const filenamefull = item.getFilename()
       const size = item.getTotalBytes()
       const filetype = item.getMimeType()
       const filename = parse(filenamefull).name
       const fileId = S(link).between(allowDownloadPrefix, '/').s
-      console.log(`start download file:${filename}.${filetype}`)
+      const savePath = downloadPath + `/${filenamefull}`
+      console.log(`start download file:${filename}.${filetype} to ${savePath}`)
+      if (!existsFileOrDir(downloadPath)) {
+        // 将figma 主页preload 钩子提供的数据发送到 main webview 告知下载目录不存在
+        reportDownloadState(0, filename, 'download-dir-no-exist', filenamefull, link, fileId, '')
+        event.preventDefault()
+        return
+      }
       /**
        * 在 figmag preload 内部触发调用下载文件时候会触发下载保存弹层
        * 在此更换目录后会阻止默认的下载弹层 从而实现自动下载
        */
-      item.setSavePath(`/Users/mickey/work/git/github/electron-vite-vue/electron-vite-vue/figma/${filenamefull}`)
+      item.setSavePath(savePath)
       item.once('done', (event, state) => {
         // 数据发送到 main webview
-        reportDownloadState(size,filename,state,filenamefull,link,fileId)
+        reportDownloadState(size, filename, state, filenamefull, link, fileId, savePath)
       })
-      item.on('updated', (event, state) => {
-        if (state === 'interrupted') {
-          // console.log('Download is interrupted but can be resumed')
-          reportDownloadState(size,filename,'interrupted',filenamefull,link,fileId)
-        } else if (state === 'progressing') {
-          if (item.isPaused()) {
-            // console.log('Download is paused')
-            reportDownloadState(size,filename,'paused',filenamefull,link,fileId)
-          } else {
-            const receivedBytes = item.getReceivedBytes()
-            const percent = parseInt(size / receivedBytes)
-            console.log(`${filenamefull} Received total:${size} bytes:${receivedBytes} precent: ${percent}`)
-          }
-        }
-      })
+      // item.on('updated', (event, state) => {
+      //   if (state === 'interrupted') {
+      //     // console.log('Download is interrupted but can be resumed')
+      //     reportDownloadState(size, filename, 'interrupted', filenamefull, link, fileId)
+      //   } else if (state === 'progressing') {
+      //     if (item.isPaused()) {
+      //       // console.log('Download is paused')
+      //       reportDownloadState(size, filename, 'paused', filenamefull, link, fileId)
+      //     } else {
+      //       const receivedBytes = item.getReceivedBytes()
+      //       const percent = parseInt(size / receivedBytes)
+      //       console.log(`${filenamefull} Received total:${size} bytes:${receivedBytes} precent: ${percent}`)
+      //     }
+      //   }
+      // })
     })
   })
   .then(() => [
@@ -149,6 +167,7 @@ ipcMain.on(figmaEventName, (event, jsonData) => {
     event.returnValue = 'ok'
     return
   }
+
   try {
     win?.webContents.send(figmaEventName, jsonData)// 将figma 主页preload 钩子提供的数据发送到 main webview
     console.log(`main receive ${figmaEventName} ${jsonData.actionId} success`)
@@ -166,5 +185,39 @@ ipcMain.handle('get-preloads', (event, someArgument) => {
   return {
     'figma-dl': figmaDl,// 下载
     'figma': figma,// 文件列表页
+    'downloadPath': downloadPath,// 下载文件夹路径
   }
 })
+
+ipcMain.handle('call-electron', async (event, action, args) => {
+  let ret: any = 'ok'
+  try {
+    if (action == 'openPath') {
+      shell.openPath(args)
+    } else if (action == 'showOpenDialog') {
+      const { filePaths } = await dialog.showOpenDialog(null, args)
+      return filePaths
+    } else if (action == 'logout') {
+      session.defaultSession.clearStorageData({
+        origin: 'https://www.figma.com',
+        storages: ['cookies']
+      })
+    } else if (action == 'setDownloadPath') {
+      if (existsFileOrDir(args)) {
+        downloadPath = args
+      }
+    } else if (action == 'checkDownloadDir') {
+      return existsFileOrDir(args)
+    }
+  }
+
+  catch (e) {
+    console.error('call-electron', action, args)
+    ret = null
+  }
+  return ret
+})
+
+function existsFileOrDir(p) {
+  return fs.existsSync(p)
+}

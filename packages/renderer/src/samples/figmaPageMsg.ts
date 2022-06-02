@@ -1,10 +1,39 @@
 import { ipcRenderer } from 'electron'
 import { useFileStore } from '../../store'
+import { invokeElectron } from './utils'
 
 
 export function init() {
   const storeOpt = useFileStore()
   const { getters, state, dispatch } = storeOpt
+  ipcRenderer.invoke('get-preloads')
+    .then(opt => {
+      // 获得系统默认下载路径 是download文件夹
+      const downloadPath = opt['downloadPath']
+      console.log('set downloadPath', downloadPath)
+      if (downloadPath) {
+        dispatch('setDownloadPath', downloadPath)
+      }
+    })
+    .then(async () => {
+      // 从本地缓存中获取之前选取过的下载路径
+      const dlPath = localStorage.getItem("setDownloadPath")
+      console.log('localStorage downloadPath', dlPath)
+      if (dlPath) {
+        const has = await invokeElectron('checkDownloadDir', dlPath)
+        if (has) {
+          // 如果存在旧的下载路径 则将其更新
+          dispatch('setDownloadPath', dlPath)
+          invokeElectron('setDownloadPath', dlPath)
+        } else {
+          // 否则删除
+          localStorage.removeItem('setDownloadPath')
+        }
+      }
+    })
+
+
+
   const eventName = 'figma-page-msg'
   ipcRenderer.on(eventName, (e, jsonData) => {
     console.log(`render receive data ${eventName} ${jsonData.actionId} ${jsonData}`)
