@@ -2,7 +2,7 @@
   "name": "electron-vue-vite",
   "version": "1.0.0",
   "main": "dist/main/index.cjs",
-  "author": "草鞋没号 <308487730@qq.com>",
+  "author": "mymickey <xuebi1109@gmail.com>",
   "license": "MIT",
   "scripts": {
     "dev": "NODE_ENV='' && node scripts/watch.mjs",
