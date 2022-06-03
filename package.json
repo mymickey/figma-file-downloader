@@ -48,6 +48,7 @@
     "mitt": "^3.0.0",
     "sequential-task-queue": "^1.2.1",
     "string": "^3.3.3",
+    "timeago.js": "^4.0.2",
     "vuex": "^4.0.2"
   }
 }

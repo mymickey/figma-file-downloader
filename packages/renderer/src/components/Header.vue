@@ -12,7 +12,7 @@
       <div class="title">{{currentFolderTitle}}</div>
     </div>
     <div class="right">
-      <a-button @click="syncAll">sync</a-button>
+      <a-button @click="syncAll">Refresh</a-button>
     </div>
   </div>
 </template>
