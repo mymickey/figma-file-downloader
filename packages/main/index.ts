@@ -208,6 +208,8 @@ ipcMain.handle('call-electron', async (event, action, args) => {
       }
     } else if (action == 'checkDownloadDir') {
       return existsFileOrDir(args)
+    } else if (action == "openBrowser") {
+      shell.openExternal(args)
     }
   }
 
