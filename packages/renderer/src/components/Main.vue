@@ -13,7 +13,7 @@
         <a-layout-content v-if="selectedSetting">
           <Setting></Setting>
         </a-layout-content>
-        <a-layout-content v-if="selectedTransfer">
+        <a-layout-content v-show="selectedTransfer">
           <Transfer></Transfer>
         </a-layout-content>
       </a-layout>

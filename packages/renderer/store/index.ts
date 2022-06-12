@@ -53,6 +53,7 @@ export interface fileItem {
   folder_id: string,
   is_recent?: boolean,
   size?: number,
+  savePath: string,// 文件下载后的保存位置
   dl_status?: number, // 下载状态数字常量
   dl_label: () => string
   isQueue: () => boolean
@@ -95,6 +96,7 @@ export const store = createStore<State>({
     selectedTransfer: false,
     downloadState: '',
     downloadPath: '',
+    savePath: '',
     currentFolderTitle: SELECTED_ALL,// 内容部分的大标题
   },
   getters: {
@@ -110,6 +112,10 @@ export const store = createStore<State>({
     },
     favorites(state: State) {
       return state.fileList.filter(item => item.is_favorited)
+    },
+    // 下载队列中
+    queueFiles(state){
+      return state.fileList.filter(item => !item.isDefault())
     },
     drafts(state: State, getters) {
       const draft = state.folderList.find(item => item.is_draft)
@@ -227,9 +233,14 @@ export const store = createStore<State>({
     changeFileState({ commit }, opt: any) {
       commit('changeFileState', opt)
     },
-    fileDlDone({ commit }, { downloadState, key }) {
+    fileDlDone({ commit }, { downloadState, key, savePath }) {
       if (downloadState == 'completed') {
-        commit('changeFileState', { key, dl_status: FILE_STATUS_DL_DONE })
+        commit('changeFileState', {
+          key,
+          dl_status: FILE_STATUS_DL_DONE,
+          savePath,
+          downloadState: '',// 如果已经完成则将以前的失败状态清空
+        })
       } else {
         commit('changeFileState', { key, dl_status: FILE_STATUS_DL_ERR, downloadState })
       }
@@ -240,8 +251,16 @@ export const store = createStore<State>({
     fileDlErr({ commit }, key: string) {
       commit('changeFileState', { key, dl_status: FILE_STATUS_DL_ERR })
     },
-    fileDlQueue({ commit }, key: string) {
-      commit('changeFileState', { key, dl_status: FILE_STATUS_DL_QUEUE })
+    fileDlQueue({ commit, getters }, key: string) {
+      const file = getters.findFileByKey(key)
+      if (file && file.ing()){// 已经在下载中则返回
+        return 
+      }
+      const opt = { key, dl_status: FILE_STATUS_DL_QUEUE }
+      if (file){
+        opt.downloadState = '' // 如果之前的文件下载错误 重新进入队列时 需情况老的状态
+      }
+      commit('changeFileState', opt)
     },
     selectedFolder({ commit }, sel: SelectedFolder) {
       commit('selectedFolder', sel)
@@ -291,7 +310,7 @@ function isErr() {
   return this.dl_status == FILE_STATUS_DL_ERR
 }
 function isDefault() {
-  return this.dl_status == FILE_STATUS_DL_DEFAULT
+  return this.dl_status == FILE_STATUS_DL_DEFAULT || this.dl_status == window.undefined
 }
 function ing() {// 下载进行中
   return this.isProgress() || this.isQueue()

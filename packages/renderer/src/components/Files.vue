@@ -10,7 +10,7 @@
             {{ record.name }}
           </span>
           <span class="action-ct">
-            <DownloadOutlined @click="addToTransfers(record.key, record.thumbnail_url)" />
+            <DownloadOutlined @click="addToTransfers(record.key, record.thumbnail_url);dlFileByKey(record.key)" />
           </span>
         </div>
       </template>
@@ -147,51 +147,5 @@ export default {
 
 </script>
 <style lang="less" scoped>
-.name-ct {
-  display: flex;
-  justify-content: flex-start;
-  align-items: flex-start;
-  position: relative;
 
-  .thumb {
-
-    height: 24px;
-    width: 24px;
-    min-width: 24px;
-    min-height: 24px;
-
-    border-radius: 2px;
-    background-size: contain;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-color: rgb(229, 229, 229);
-  }
-
-  .name {
-    margin-left: 10px;
-    font-weight: 500;
-    cursor: pointer;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .action-ct {
-    display: none;
-    cursor: pointer;
-    position: absolute;
-    right:-15px;
-    top:0;
-    background-color: #fafafa;
-    padding-left: 5px;
-  }
-
-  
-}
-
-.ant-table-cell-row-hover {
-  .action-ct {
-    display: block;
-  }
-}
 </style>

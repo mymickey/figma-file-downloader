@@ -117,7 +117,7 @@ export default {
       setTimeout(() => {
         const item = this.list.find(item => item.key == key)
         if (!item.isDone()) {
-          this.$store.dispatch('fileDlErr', key)
+          this.$store.dispatch('fileDlDone', { key, downloadState: "timeout" })
         }
       }, t);// 两分钟如果超时则设置为默认状态
     }

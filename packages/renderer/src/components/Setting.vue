@@ -18,6 +18,12 @@
           <a-button @click="logOut">Log out</a-button>
         </div>
       </div>
+      <div class="setting-row">
+        <span class="label">Feedback</span>
+        <div class="content">
+          <a style="color:gray" href="mailto:yzhandyxk@gmail.com">tell me</a>
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -74,7 +80,8 @@ export default {
     .label {
       font-size: 14px;
       font-weight: 500;
-
+      width: 60px;
+      text-align: left;
     }
 
     .content {

@@ -192,7 +192,9 @@ ipcMain.handle('get-preloads', (event, someArgument) => {
 ipcMain.handle('call-electron', async (event, action, args) => {
   let ret: any = 'ok'
   try {
-    if (action == 'openPath') {
+    if (action == 'showItemInFolder') {
+      args && shell.showItemInFolder(args)
+    } else if (action == 'openPath') {
       shell.openPath(args)
     } else if (action == 'showOpenDialog') {
       const { filePaths } = await dialog.showOpenDialog(null, args)

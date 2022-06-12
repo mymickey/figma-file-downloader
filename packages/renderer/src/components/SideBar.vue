@@ -63,7 +63,8 @@
           <template #icon>
             <DownloadOutlined />
           </template>
-          Transfers
+          <span>Transfers</span>
+          <span class="folder-in-total">{{ queueFiles.length }}</span>
         </a-menu-item>
       </a-menu>
     </div>
@@ -122,7 +123,7 @@ export default {
   },
   computed: {
     ...mapState(['folderList', "teams", "selectedSetting", "sessionState"]),
-    ...mapGetters(["recentFiles", "favorites", "drafts", "fileTotal","getFileByFolderId"]),
+    ...mapGetters(["recentFiles", "favorites", "drafts", "fileTotal","getFileByFolderId","queueFiles"]),
     teamsAndFolder() {
       const teams = this.teams
       const folderList = this.folderList
