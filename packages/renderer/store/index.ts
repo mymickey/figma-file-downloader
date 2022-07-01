@@ -294,6 +294,9 @@ export const store = createStore<State>({
           .then(data => {
             commit('setAccountInfo', data)
           })
+          .catch(e => {
+            console.error('store getAccountInfo', e)
+          })
       }
     },
   }

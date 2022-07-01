@@ -37,10 +37,10 @@
         </div>
       </div>
       <div class="setting-row" v-if="expireAtDate">
-        <span class="label">Expire at</span>
+        <span class="label">License</span>
         <div class="content">
           <a-space>
-            <span>{{ expireAtDate }}</span>
+            <span>Due in {{ expireAtDate }}</span>
             <a-button shape="circle" size="small" :loading="accountRefreshing" @click="refreshAccountInfo">
               <template #icon>
                 <RedoOutlined />
@@ -84,6 +84,9 @@ export default {
     async refreshAccountInfo() {
       this.accountRefreshing = true
       await this.$store.dispatch('getAccountInfo')
+        .catch(e => {
+          console.log(e)
+        })
       this.accountRefreshing = false
     },
     openDownloadFolder() {

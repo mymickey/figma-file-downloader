@@ -67,14 +67,9 @@ export function post(url, params) {
 
 export const accountInfo = accountId => {
   return fetch(`${baseURL}/account/get/${accountId}`)
-    .then(resp => {
-      if (resp.status != 200) {
-        throw ""
-      }
-      return resp
-    })
     .catch(e => {
-      message.error("account info request error")
+      message.error("account info request error " + e.message)
+      console.error(e)
     })
 }
 

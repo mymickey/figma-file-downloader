@@ -9,3 +9,8 @@ export const isDev = process.env.NODE_ENV === 'development'
 export const invokeElectron = async function (action: string, args: any) {
   return ipcRenderer.invoke('call-electron', action, args)
 }
+
+
+window.onerror = function (e) {
+  console.error("no catch error", e)
+}

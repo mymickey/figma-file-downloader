@@ -102,7 +102,6 @@ app.whenReady().then(createWindow)
     session.defaultSession.webRequest.onBeforeSendHeaders(
       filter,
       (details, callback) => {
-        console.log('filter', details.url)
         const { requestHeaders } = details;
         UpsertKeyValue(requestHeaders, 'Access-Control-Allow-Origin', ['*']);
         callback({ requestHeaders });
