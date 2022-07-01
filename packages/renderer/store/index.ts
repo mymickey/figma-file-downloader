@@ -6,7 +6,8 @@ import { createStore, Store, useStore } from 'vuex'
 import dayjs from 'dayjs'
 import { accountInfo } from '../api/api.js'
 
-
+const MAX_DL_COUNT = 5 // 未注册情况下最大下载总数
+export const MAX_DL_ERROR_MSG = 'Maximum count limit'
 export const SELECTED_ALL = 'All'
 export const SELECTED_RECENT = 'Recents'
 export const SELECTED_DRAFT = 'Draft'
@@ -164,6 +165,48 @@ export const store = createStore<State>({
       }
       state.currentFolderTitle = SELECTED_ALL
       return state.fileList
+    },
+    currentUser(state) {
+      if (state.sessionState && state.sessionState.users && state.sessionState.users.length) {
+        return state.sessionState.users[0]
+      }
+    },
+    currentUserEmail(state, getters) {
+      const user = getters.currentUser()
+      if (user) {
+        return user.email
+      }
+      return ''
+    },
+    // 取累加下载总数
+    dlTotalFromCache(state) {
+      // 如果注册未过期则返回0
+      if (state.isExpired === false) {
+        return 0
+      }
+      const email = getters.currentUserEmail()
+      // 未找到用户信息则返回最大数
+      if (!email) {
+        return MAX_DL_COUNT
+      }
+      // 从本地缓存取下载总量
+      const countStr = localStorage.getItem(`${email}-dl-count`)
+      if (countStr) {
+        return parseInt(countStr)
+      }
+      return 0
+    },
+    // 累加下载总数到缓存 
+    dlTotalIncrement(state, getters) {
+      const email = getters.currentUserEmail()
+      if (email && email.length) {
+        const total = getters.dlTotalFromCache()
+        localStorage.setItem(`${email}-dl-count`, total++)
+      }
+    },
+    // 如果未注册是否能停止其下载
+    canStopDlFromAccount(state, getters) {
+      return MAX_DL_COUNT == getters.dlTotalFromCache()
     }
   },
   mutations: {
@@ -251,7 +294,7 @@ export const store = createStore<State>({
     changeFileState({ commit }, opt: any) {
       commit('changeFileState', opt)
     },
-    fileDlDone({ commit }, { downloadState, key, savePath }) {
+    fileDlDone({ commit, getters }, { downloadState, key, savePath }) {
       if (downloadState == 'completed') {
         commit('changeFileState', {
           key,
@@ -259,6 +302,7 @@ export const store = createStore<State>({
           savePath,
           downloadState: '',// 如果已经完成则将以前的失败状态清空
         })
+        getters.dlTotalIncrement()
       } else {
         commit('changeFileState', { key, dl_status: FILE_STATUS_DL_ERR, downloadState })
       }
@@ -269,7 +313,10 @@ export const store = createStore<State>({
     fileDlErr({ commit }, key: string) {
       commit('changeFileState', { key, dl_status: FILE_STATUS_DL_ERR })
     },
-    fileDlQueue({ commit, getters }, key: string) {
+    fileDlQueue({ commit, getters, actions }, key: string) {
+      if (getters.canStopDlFromAccount()) {// 取下载总数 如果没有购买 则直接禁止
+        return actions.fileDlDone({ key, downloadState: MAX_DL_ERROR_MSG }) // 直接提示设置成为错误记录
+      }
       const file = getters.findFileByKey(key)
       if (file && file.ing()) {// 已经在下载中则返回
         return

@@ -113,7 +113,7 @@ export default {
       }
     },
     detectIfTiemout(key) {
-      const t = isDev ? 10000 : 60000 * 2
+      const t = isDev ? 10000 : 60000 * 5
       setTimeout(() => {
         const item = this.list.find(item => item.key == key)
         if (!item.isDone()) {
