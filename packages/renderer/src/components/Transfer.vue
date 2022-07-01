@@ -15,8 +15,8 @@
             </span>
             <span class="action-ct">
               <a-space>
-              <SearchOutlined v-if="record.isDone()" @click="openInFolder(record)" />
-              <DownloadOutlined @click="this.$store.dispatch('fileDlQueue', record.key)" />
+              <SearchOutlined title="view" v-if="record.isDone()" @click="openInFolder(record)" />
+              <DownloadOutlined v-if="!record.isProgress() && !record.isQueue()" title="download" @click="this.$store.dispatch('fileDlQueue', record.key)" />
               </a-space>
             </span>
           </div>

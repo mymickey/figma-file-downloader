@@ -51,10 +51,10 @@
           <a-menu-item-group :key="item.id" v-for="item in teamsAndFolder">
             <template #title>{{ item.name }}</template>
             <a-menu-item :key="folder.id" v-for="folder in item.folders">
-             <span>
-              {{ folder.name }}
-            </span>
-            <span class="folder-in-total">{{ getFileByFolderId(folder.id).length }}</span>
+              <span>
+                {{ folder.name }}
+              </span>
+              <span class="folder-in-total">{{ getFileByFolderId(folder.id).length }}</span>
             </a-menu-item>
           </a-menu-item-group>
         </a-sub-menu>
@@ -101,6 +101,11 @@ export default {
     }
   },
   watch: {
+    sessionState() {
+      if (this.sessionState.users) {
+        this.$store.dispatch('getAccountInfo')
+      }
+    },
     selectedSetting(v) {
       if (v) {
         this.selectedKeys = []
@@ -123,7 +128,7 @@ export default {
   },
   computed: {
     ...mapState(['folderList', "teams", "selectedSetting", "sessionState"]),
-    ...mapGetters(["recentFiles", "favorites", "drafts", "fileTotal","getFileByFolderId","queueFiles"]),
+    ...mapGetters(["recentFiles", "favorites", "drafts", "fileTotal", "getFileByFolderId", "queueFiles"]),
     teamsAndFolder() {
       const teams = this.teams
       const folderList = this.folderList

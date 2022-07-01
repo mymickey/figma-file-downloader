@@ -45,6 +45,8 @@
   ],
   "dependencies": {
     "ant-design-vue": "^3.2.3",
+    "axios": "^0.27.2",
+    "dayjs": "^1.11.3",
     "mitt": "^3.0.0",
     "sequential-task-queue": "^1.2.1",
     "string": "^3.3.3",

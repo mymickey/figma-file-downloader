@@ -9,6 +9,20 @@ const figmaEventName = 'figma-page-msg' // figma 官方网页 preload 中提供�
 process.setMaxListeners(0)
 let downloadPath = "";
 
+function UpsertKeyValue(obj: any, keyToChange: any, value: any) {
+  const keyToChangeLower = keyToChange.toLowerCase();
+  for (const key of Object.keys(obj)) {
+    if (key.toLowerCase() === keyToChangeLower) {
+      // Reassign old key
+      obj[key] = value;
+      // Done
+      return;
+    }
+  }
+  // Insert at end instead
+  obj[keyToChange] = value;
+}
+
 (function () {
   try {
     downloadPath = app.getPath('downloads')
@@ -82,6 +96,27 @@ function reportDownloadState(size, filename, downloadState, filenamefull, link, 
 }
 app.whenReady().then(createWindow)
   .then(() => {
+    const filter = {
+      urls: ['https://*.figmafile.com/*', 'https://figmafile.com/*']
+    }
+    session.defaultSession.webRequest.onBeforeSendHeaders(
+      filter,
+      (details, callback) => {
+        console.log('filter', details.url)
+        const { requestHeaders } = details;
+        UpsertKeyValue(requestHeaders, 'Access-Control-Allow-Origin', ['*']);
+        callback({ requestHeaders });
+      },
+    );
+
+    session.defaultSession.webRequest.onHeadersReceived(filter, (details, callback) => {
+      const { responseHeaders } = details;
+      UpsertKeyValue(responseHeaders, 'Access-Control-Allow-Origin', ['*']);
+      UpsertKeyValue(responseHeaders, 'Access-Control-Allow-Headers', ['*']);
+      callback({
+        responseHeaders,
+      });
+    });
     session.defaultSession.on('will-download', (event, item, webContents) => {
       const link = webContents.getURL()
       if (!link.startsWith(allowDownloadPrefix)) {

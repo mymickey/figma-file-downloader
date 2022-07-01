@@ -3,6 +3,9 @@
 
 import { InjectionKey } from 'vue'
 import { createStore, Store, useStore } from 'vuex'
+import dayjs from 'dayjs'
+import { accountInfo } from '../api/api.js'
+
 
 export const SELECTED_ALL = 'All'
 export const SELECTED_RECENT = 'Recents'
@@ -39,6 +42,8 @@ export interface State {
   selectedTransfer: boolean,
   currentFolderTitle: string,
   downloadPath: string,
+  isExpired: boolean,// 账户付费时间是否过期
+  expireAt: string,// 账户过期时间
 }
 
 export interface fileItem {
@@ -98,9 +103,18 @@ export const store = createStore<State>({
     downloadPath: '',
     savePath: '',
     currentFolderTitle: SELECTED_ALL,// 内容部分的大标题
+    isExpired: true,
+    expireAt: '',
   },
   getters: {
     isLogin(state) { return state.isLogin },
+    // 只有有过购买行为的才会有这条记录 没有过期时间则说明这个账号从未购买过
+    expireAtDate(state) {
+      if (state.expireAt) {
+        return dayjs(state.expireAt).format('YYYY-MM-DD HH:mm:ss')
+      }
+      return
+    },
     count(state) {
       return state.count
     },
@@ -114,7 +128,7 @@ export const store = createStore<State>({
       return state.fileList.filter(item => item.is_favorited)
     },
     // 下载队列中
-    queueFiles(state){
+    queueFiles(state) {
       return state.fileList.filter(item => !item.isDefault())
     },
     drafts(state: State, getters) {
@@ -202,6 +216,10 @@ export const store = createStore<State>({
     },
     setDownloadPath(state, downloadPath) {
       state.downloadPath = downloadPath
+    },
+    setAccountInfo(state, opt) {
+      state.isExpired = opt.expired
+      state.expireAt = opt.expire_at
     }
   },
   actions: {
@@ -253,24 +271,38 @@ export const store = createStore<State>({
     },
     fileDlQueue({ commit, getters }, key: string) {
       const file = getters.findFileByKey(key)
-      if (file && file.ing()){// 已经在下载中则返回
-        return 
+      if (file && file.ing()) {// 已经在下载中则返回
+        return
       }
       const opt = { key, dl_status: FILE_STATUS_DL_QUEUE }
-      if (file){
+      if (file) {
         opt.downloadState = '' // 如果之前的文件下载错误 重新进入队列时 需情况老的状态
       }
       commit('changeFileState', opt)
     },
     selectedFolder({ commit }, sel: SelectedFolder) {
       commit('selectedFolder', sel)
-    }
+    },
+    // 取账户信息
+    getAccountInfo({ state, commit }) {
+      if (state.sessionState && state.sessionState.users) {
+        const account = state.sessionState.users[0].email
+        return accountInfo(account)
+          .then(resp => {
+            return resp.json()
+          })
+          .then(data => {
+            commit('setAccountInfo', data)
+          })
+      }
+    },
   }
 })
 
 export function useFileStore() {
   return useStore(key)
 }
+
 function createFile(item: any) {
   const isRecent = item.is_recent === true
   const f = {

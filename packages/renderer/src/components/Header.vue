@@ -31,7 +31,8 @@ export default {
     }
   },
   computed: {
-    ...mapState(['fileList', 'isLogin', 'folderList', 'sessionState', 'currentFolderTitle'])
+    ...mapState(['fileList', 'isLogin', 'folderList', 'sessionState', 'currentFolderTitle']),
+    ...mapGetters(['currentList']),
   },
   watch: {
     folderList(v) {
@@ -44,7 +45,6 @@ export default {
     }
   },
   mounted() {
-
   },
 
   methods: {
@@ -65,7 +65,7 @@ export default {
     },
     dlAll() {
       this.addDownloadAllIng = true
-      this.fileList.forEach(item => {
+      this.currentList.forEach(item => {
         this.$nextTick(() => {
           this.$store.dispatch('fileDlQueue', item.key)
         })

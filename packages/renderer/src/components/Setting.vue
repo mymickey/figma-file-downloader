@@ -18,10 +18,41 @@
           <a-button @click="logOut">Log out</a-button>
         </div>
       </div>
+      <div class="setting-row" v-if="isExpired">
+        <span class="label">Buy</span>
+        <div class="content">
+          <a-space>
+            <span>an license</span>
+            <a-tooltip placement="top">
+              <template #title>
+                <span>Coming soon!</span>
+              </template>
+              <a-button shape="circle" size="small">
+                <template #icon>
+                  <PlusOutlined />
+                </template>
+              </a-button>
+            </a-tooltip>
+          </a-space>
+        </div>
+      </div>
+      <div class="setting-row" v-if="expireAtDate">
+        <span class="label">Expire at</span>
+        <div class="content">
+          <a-space>
+            <span>{{ expireAtDate }}</span>
+            <a-button shape="circle" size="small" :loading="accountRefreshing" @click="refreshAccountInfo">
+              <template #icon>
+                <RedoOutlined />
+              </template>
+            </a-button>
+          </a-space>
+        </div>
+      </div>
       <div class="setting-row">
         <span class="label">Feedback</span>
         <div class="content">
-          <a style="color:gray" href="mailto:yzhandyxk@gmail.com">tell me</a>
+          <a style="color:gray" href="mailto:yzhandyxk@gmail.com">an issue</a>
         </div>
       </div>
     </div>
@@ -30,16 +61,31 @@
 <script >
 import { mapGetters, mapState } from 'vuex'
 import { invokeElectron } from '../samples/utils'
+import { RedoOutlined, PlusOutlined } from '@ant-design/icons-vue';
 
 export default {
+  components: {
+    RedoOutlined,
+    PlusOutlined
+  },
   data() {
     return {
+      accountRefreshing: false
     }
   },
   computed: {
-    ...mapState(['sessionState', 'downloadPath'])
+    ...mapState(['sessionState', 'downloadPath', 'isExpired']),
+    ...mapGetters(['expireAtDate'])
+  },
+  mounted() {
+    this.refreshAccountInfo()
   },
   methods: {
+    async refreshAccountInfo() {
+      this.accountRefreshing = true
+      await this.$store.dispatch('getAccountInfo')
+      this.accountRefreshing = false
+    },
     openDownloadFolder() {
       invokeElectron('openPath', this.downloadPath)
     },

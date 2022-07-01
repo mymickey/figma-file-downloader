@@ -10,6 +10,7 @@
 import { ipcRenderer } from 'electron'
 import { eventHub, UA } from '../samples/utils'
 import { mapGetters } from 'vuex'
+import { message } from 'ant-design-vue';
 
 // const { getters, state, dispatch } = useFileStore()
 const preloadsOpt = await ipcRenderer.invoke('get-preloads')
@@ -74,6 +75,10 @@ export default {
           })
           .catch(e => {
             console.error('detectPortalIsLogin executeJavaScript err ', e)
+            message.error('network request [error code 1]');
+            setTimeout(() => {
+              location.reload()
+            }, 5000);
           })
       })
     },
