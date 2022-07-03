@@ -42,9 +42,10 @@ export interface State {
   selectedSetting: boolean,
   selectedTransfer: boolean,
   currentFolderTitle: string,
-  downloadPath: string,
+  downloadPath: string,// 下载
   isExpired: boolean,// 账户付费时间是否过期
   expireAt: string,// 账户过期时间
+  currentDlCount: number,// 当前下载总量
 }
 
 export interface fileItem {
@@ -59,7 +60,7 @@ export interface fileItem {
   folder_id: string,
   is_recent?: boolean,
   size?: number,
-  savePath: string,// 文件下载后的保存位置
+  savePath?: string,// 文件下载后的保存位置
   dl_status?: number, // 下载状态数字常量
   dl_label: () => string
   isQueue: () => boolean
@@ -102,10 +103,10 @@ export const store = createStore<State>({
     selectedTransfer: false,
     downloadState: '',
     downloadPath: '',
-    savePath: '',
     currentFolderTitle: SELECTED_ALL,// 内容部分的大标题
     isExpired: true,
     expireAt: '',
+    currentDlCount: 0,
   },
   getters: {
     isLogin(state) { return state.isLogin },
@@ -172,19 +173,19 @@ export const store = createStore<State>({
       }
     },
     currentUserEmail(state, getters) {
-      const user = getters.currentUser()
+      const user = getters.currentUser
       if (user) {
         return user.email
       }
       return ''
     },
     // 取累加下载总数
-    dlTotalFromCache(state) {
+    dlTotalFromCache(state, getters) {
       // 如果注册未过期则返回0
       if (state.isExpired === false) {
         return 0
       }
-      const email = getters.currentUserEmail()
+      const email = getters.currentUserEmail
       // 未找到用户信息则返回最大数
       if (!email) {
         return MAX_DL_COUNT
@@ -192,24 +193,20 @@ export const store = createStore<State>({
       // 从本地缓存取下载总量
       const countStr = localStorage.getItem(`${email}-dl-count`)
       if (countStr) {
-        return parseInt(countStr)
+        const n = parseInt(countStr)
+        state.currentDlCount = n  // 为了第一次取能赋值成功,因为默认情况下是 0
       }
-      return 0
-    },
-    // 累加下载总数到缓存 
-    dlTotalIncrement(state, getters) {
-      const email = getters.currentUserEmail()
-      if (email && email.length) {
-        const total = getters.dlTotalFromCache()
-        localStorage.setItem(`${email}-dl-count`, total++)
-      }
+      return state.currentDlCount
     },
     // 如果未注册是否能停止其下载
     canStopDlFromAccount(state, getters) {
-      return MAX_DL_COUNT == getters.dlTotalFromCache()
-    }
+      return MAX_DL_COUNT <= getters.dlTotalFromCache
+    },
   },
   mutations: {
+    dlTotalIncrement(state, total) {
+      state.currentDlCount = total
+    },
     setLogin(state, ok) {
       state.isLogin = ok
     },
@@ -294,7 +291,7 @@ export const store = createStore<State>({
     changeFileState({ commit }, opt: any) {
       commit('changeFileState', opt)
     },
-    fileDlDone({ commit, getters }, { downloadState, key, savePath }) {
+    fileDlDone({ commit, getters, dispatch }, { downloadState, key, savePath }) {
       if (downloadState == 'completed') {
         commit('changeFileState', {
           key,
@@ -302,7 +299,7 @@ export const store = createStore<State>({
           savePath,
           downloadState: '',// 如果已经完成则将以前的失败状态清空
         })
-        getters.dlTotalIncrement()
+        dispatch('dlTotalIncrement')// 记录下载次数
       } else {
         commit('changeFileState', { key, dl_status: FILE_STATUS_DL_ERR, downloadState })
       }
@@ -313,10 +310,7 @@ export const store = createStore<State>({
     fileDlErr({ commit }, key: string) {
       commit('changeFileState', { key, dl_status: FILE_STATUS_DL_ERR })
     },
-    fileDlQueue({ commit, getters, actions }, key: string) {
-      if (getters.canStopDlFromAccount()) {// 取下载总数 如果没有购买 则直接禁止
-        return actions.fileDlDone({ key, downloadState: MAX_DL_ERROR_MSG }) // 直接提示设置成为错误记录
-      }
+    fileDlQueue({ commit, getters, dispatch }, key: string) {
       const file = getters.findFileByKey(key)
       if (file && file.ing()) {// 已经在下载中则返回
         return
@@ -326,6 +320,7 @@ export const store = createStore<State>({
         opt.downloadState = '' // 如果之前的文件下载错误 重新进入队列时 需情况老的状态
       }
       commit('changeFileState', opt)
+
     },
     selectedFolder({ commit }, sel: SelectedFolder) {
       commit('selectedFolder', sel)
@@ -344,6 +339,16 @@ export const store = createStore<State>({
           .catch(e => {
             console.error('store getAccountInfo', e)
           })
+      }
+    },
+    // 累加下载总数到缓存 
+    dlTotalIncrement({ state, getters, commit }) {
+      const email = getters.currentUserEmail
+      if (email && email.length) {
+        let total = getters.dlTotalFromCache
+        total++
+        localStorage.setItem(`${email}-dl-count`, total)
+        commit('dlTotalIncrement', total)
       }
     },
   }

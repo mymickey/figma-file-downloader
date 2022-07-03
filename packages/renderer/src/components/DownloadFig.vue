@@ -8,8 +8,8 @@
 <script >
 import { UA } from '../samples/utils'
 import { ipcRenderer } from 'electron'
-import { FILE_STATUS_DL_QUEUE, FILE_STATUS_DL_PROGRESS } from '../../store'
-import { mapState, mapActions } from 'vuex'
+import { FILE_STATUS_DL_QUEUE, FILE_STATUS_DL_PROGRESS, MAX_DL_ERROR_MSG } from '../../store'
+import { mapState, mapActions, mapGetters } from 'vuex'
 import { defineComponent, ref } from 'vue'
 import { isDev } from '../samples/utils'
 const preloadsOpt = await ipcRenderer.invoke('get-preloads')
@@ -54,12 +54,17 @@ export default {
     }
   },
   computed: {
+    ...mapGetters(['canStopDlFromAccount']),
     ...mapState({
       list: state => state.fileList
     }),
     current() {
       if (this.queue[0]) {
         let c = this.queue[0]
+        const key = c.key
+        if (this.canToMaxCountErr(key)) {
+          return
+        }
         this.$store.dispatch('fileDlProgress', c.key)
         this.detectIfTiemout(c.key)
         return c
@@ -70,7 +75,6 @@ export default {
       if (this.current) {
         s = `https://www.figma.com/file/${this.current.key}`
       }
-      console.log('current will download file src change ', s)
       return s
     }
   },
@@ -103,7 +107,16 @@ export default {
         }
       })
     },
-
+    // 取下载总数 如果没有购买 则直接禁止
+    canToMaxCountErr(key) {
+      if (this.canStopDlFromAccount) {
+        setTimeout(() => {
+          this.$store.dispatch('fileDlDone', { key, downloadState: MAX_DL_ERROR_MSG }) // 直接提示设置成为错误记录
+        }, 100);
+        return true
+      }
+      return false
+    },
     // 移除已完成的 错误的 和普通的
     removeFromQueue(key) {
       const idx = this.queue.findIndex((item) => item.key == key)
