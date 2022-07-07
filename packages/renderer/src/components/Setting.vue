@@ -52,7 +52,7 @@
       <div class="setting-row">
         <span class="label">Feedback</span>
         <div class="content">
-          <a style="color:gray" href="mailto:yzhandyxk@gmail.com">an issue</a>
+          <a style="color:gray" href="mailto:figmafile.hello@gmail.com">an issue</a>
         </div>
       </div>
     </div>
