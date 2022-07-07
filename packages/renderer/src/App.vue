@@ -6,7 +6,7 @@
 import Dl from './components/DownloadFig.vue'
 import Main from './components/Main.vue'
 import { init } from './samples/figmaPageMsg'
-import FigmaLogin from './components/FigmaLogin.vue'
+import FigmaLogin from './components/FigmaLogon.vue'
 import { mapGetters, mapState } from 'vuex'
 
 export default {
