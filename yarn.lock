@@ -2571,17 +2571,17 @@ verror@^1.10.0:
     core-util-is "1.0.2"
     extsprintf "^1.2.0"
 
-vite-plugin-electron@^0.4.4:
-  version "0.4.4"
-  resolved "https://registry.npmjs.org/vite-plugin-electron/-/vite-plugin-electron-0.4.4.tgz#97c185f84faee47286823eb3aa6e8421000c9496"
-  integrity sha512-lfbbjceISr5nrTqTphHo/Svz+MQ/ya8u/lwNpXQITuYcrg9+fkvpkRuCsti/ysu6nh62nqXeDyFuhs2qCdt8Mg==
-  dependencies:
-    vite-plugin-optimizer "^1.3.3"
+vite-plugin-electron-renderer@^0.5.3:
+  version "0.5.3"
+  resolved "https://registry.yarnpkg.com/vite-plugin-electron-renderer/-/vite-plugin-electron-renderer-0.5.3.tgz#aaf1b3ba1a68ba8165f2e0f219844ce8d4fb1ce9"
+  integrity sha512-U3H/Wsgk7poNxsvGsjrP0m72o1ayMFG2kGcdHtfBOi9ilC0jawTBKDkmEb3dHD+Rp6klfQsefkqjpT+OZCZAaA==
 
-vite-plugin-optimizer@^1.3.3:
-  version "1.3.3"
-  resolved "https://registry.npmjs.org/vite-plugin-optimizer/-/vite-plugin-optimizer-1.3.3.tgz#c47b5bef3b124c3ed764f8cf7cb07554de40a7d4"
-  integrity sha512-CsVJBGULVhdK5lFgY2DBRWdYDQzpxHNAcqQb4GSSPih8YY/UmBOtLy4+rU8kForAhbkzqH5ahnomJbrbzC/MhQ==
+vite-plugin-electron@^0.7.2:
+  version "0.7.2"
+  resolved "https://registry.yarnpkg.com/vite-plugin-electron/-/vite-plugin-electron-0.7.2.tgz#39b9a2f83ac6f031d1b979c784c509f0a2ad1a4c"
+  integrity sha512-5uKDULpxXhJ1qiH2SG+2Wn6Grt2t36dpunCWSg3kDkNzu4fXyzd6vwLmbHkr0szKrFDVMJiuRktxTo64Sk2BMQ==
+  dependencies:
+    vite-plugin-electron-renderer "^0.5.3"
 
 vite-plugin-resolve@^2.1.1:
   version "2.1.1"
