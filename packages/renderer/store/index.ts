@@ -7,7 +7,7 @@ import dayjs from 'dayjs'
 import { accountInfo } from '../api/api.js'
 
 const MAX_DL_COUNT = 5 // 未注册情况下最大下载总数
-export const MAX_DL_ERROR_MSG = 'Maximum count limit'
+export const MAX_DL_ERROR_MSG = 'Maximum count limit,need to buy an license'
 export const SELECTED_ALL = 'All'
 export const SELECTED_RECENT = 'Recents'
 export const SELECTED_DRAFT = 'Draft'

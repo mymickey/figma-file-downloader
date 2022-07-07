@@ -65,7 +65,7 @@ export default {
         if (this.canToMaxCountErr(key)) {
           return
         }
-        this.$store.dispatch('fileDlProgress', c.key)
+        this.$store.dispatch('fileDlProgress', key)
         this.detectIfTiemout(c.key)
         return c
       }
