@@ -5,49 +5,41 @@
   </div>
 </template>
 
-<script lang="ts">
+<script >
 import { UA } from '../samples/utils'
 import { ipcRenderer } from 'electron'
-import { useFileStore, fileItem } from '../../store'
-import { mapState, mapActions } from 'vuex'
+import { FILE_STATUS_DL_QUEUE, FILE_STATUS_DL_PROGRESS, MAX_DL_ERROR_MSG } from '../../store'
+import { mapState, mapActions, mapGetters } from 'vuex'
 import { defineComponent, ref } from 'vue'
-
-const preloadsOpt: any = await ipcRenderer.invoke('get-preloads')
-
-export default defineComponent({
+import { isDev } from '../samples/utils'
+let self = null
+export default {
   mounted() {
-    // const { getters, state, dispatch } = useFileStore()
-
-
-
+  
   },
   setup() {
-    const preload = ref<string>(preloadsOpt['fimag-dl'])
   },
   data() {
 
     return {
       show: true,
-      preload: preloadsOpt['figma-dl'],
+      preload: '',
       queue: [],
       userAgent: UA,
     }
   },
   watch: {
-    queue() {
-      console.log('queue', this.queue.length)
-    },
     list: {
-      handler(v: fileItem, old: fileItem) {
-        const wantLs = this.list.filter((item: fileItem) => { return item.isQueue() || item.isProgress() })
-        this.removeFromQueue()
-        if (this.queue.length == wantLs.length) {
-          this.queue = wantLs
-        } else if (this.queue.length < wantLs.length) {
-          this.addToQueue(wantLs)
+      handler(v, old) {
+        self = this// onTrigger 中无法拿到 this
+      },
+      immediate: true,
+      deep: true,
+      onTrigger(e) {
+        if (self) {
+          self.onTrackFileChange(e)
         }
       },
-      deep: true
     },
     src(v, old) {
       if (old != v) {
@@ -58,13 +50,19 @@ export default defineComponent({
     }
   },
   computed: {
+    ...mapGetters(['canStopDlFromAccount']),
     ...mapState({
       list: state => state.fileList
     }),
     current() {
       if (this.queue[0]) {
         let c = this.queue[0]
-        this.$store.dispatch('fileDlProgress', c.key)
+        const key = c.key
+        if (this.canToMaxCountErr(key)) {
+          return
+        }
+        this.$store.dispatch('fileDlProgress', key)
+        this.detectIfTiemout(c.key)
         return c
       }
     },
@@ -73,41 +71,64 @@ export default defineComponent({
       if (this.current) {
         s = `https://www.figma.com/file/${this.current.key}`
       }
-      console.log('download src change ', s)
       return s
     }
   },
   methods: {
+    onTrackFileChange({ key, newValue, target }) {
+      if (key != "dl_status" || !newValue) { return }
+      if (newValue != FILE_STATUS_DL_QUEUE && newValue != FILE_STATUS_DL_PROGRESS) {
+        this.removeFromQueue(target.key)
+      } else if (newValue == FILE_STATUS_DL_QUEUE) {
+        this.addToQueue([target])
+      }
+    },
     onWebviewReady() {
       this.$refs.wweb && this.$refs.wweb.addEventListener('dom-ready', this.onWebviewReadyExec)
     },
     onWebviewReadyExec() {
-      console.log('ready webview for dl')
       this.$refs.wweb && this.$refs.wweb.executeJavaScript(`
         setTimeout(()=>{
            window.DebuggingHelpers.saveLocalCopy()
         },1000)
       `)
     },
-    addToQueue(ls: fileItem[]) {
+    addToQueue(ls) {
       ls.forEach(f => {
         const old = this.queue.find(item => item.key == f.key)
         if (!old) {
           this.queue.push(f)
-          console.log('add to queue', f.key)
+          // console.log('add to queue', f.key)
         }
       })
     },
-
+    // 取下载总数 如果没有购买 则直接禁止
+    canToMaxCountErr(key) {
+      if (this.canStopDlFromAccount) {
+        setTimeout(() => {
+          this.$store.dispatch('fileDlDone', { key, downloadState: MAX_DL_ERROR_MSG }) // 直接提示设置成为错误记录
+        }, 100);
+        return true
+      }
+      return false
+    },
     // 移除已完成的 错误的 和普通的
-    removeFromQueue() {
-      const idx = this.queue.findIndex(item => item.isDone() || item.isErr() || item.isDefault())
-      if (idx >= 0) {
+    removeFromQueue(key) {
+      const idx = this.queue.findIndex((item) => item.key == key)
+      if (idx => 0) {
         const f = this.queue[idx]
         this.queue.splice(idx, 1)
-        this.removeFromQueue()
       }
+    },
+    detectIfTiemout(key) {
+      const t = isDev ? 10000 : 60000 * 10
+      setTimeout(() => {
+        const item = this.list.find(item => item.key == key)
+        if (!item.isDone()) {
+          this.$store.dispatch('fileDlDone', { key, downloadState: "timeout" })
+        }
+      }, t);// 两分钟如果超时则设置为默认状态
     }
   }
-})
+}
 </script>

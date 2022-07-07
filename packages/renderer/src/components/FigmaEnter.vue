@@ -1,27 +1,28 @@
 <template>
   <webview :useragent="userAgent" ref="portalWebview" class='figma-portal' v-if="showPortal && preloadFile"
-    style="display:none; width:640px; height:480px" src="https://www.figma.com/files/recent"
-    :preload="preloadFile">
+    style="display:none; width:640px; height:480px" src="https://www.figma.com/files/recent" :preload="preloadFile">
   </webview>
   <webview :useragent="userAgent" ref="loginWebview" class='figma-login' allowpopups v-if="showLogin"
-    style="display:inline-flex; width:640px; height:480px" src="https://www.figma.com/login">
+    src="https://www.figma.com/login">
   </webview>
 </template>
 <script  >
 import { ipcRenderer } from 'electron'
-
-import { UA } from '../samples/utils'
+import { eventHub, UA } from '../samples/utils'
 import { mapGetters } from 'vuex'
+import { message } from 'ant-design-vue';
 
 // const { getters, state, dispatch } = useFileStore()
-const preloadsOpt = await ipcRenderer.invoke('get-preloads')
 export default {
   data() {
+
     return {
       userAgent: UA,
       showPortal: false,
       showLogin: false,
-      preloadFile: preloadsOpt['figma'],
+      portalOnReady: false,// ready 后才能给webview发送消息
+      preloadFile: '',
+      wattingPortalOnReadyCallbacks: [],// 登录后立即会给webview发消息 但是webview可能还没触发 dom ready,现存在这里晚点发
     }
   },
   computed: {
@@ -32,24 +33,43 @@ export default {
       if (v) {
         this.showPortal = true
         this.showLogin = false
-      } else if (v === false && old === null) { // 非常明确的状态告知已经是未登录状态
+        this.$nextTick(this.detectPortalIsLogin)
+      } else if (v === false || old === null) { // 非常明确的状态告知已经是未登录状态
         this.showPortal = false
         this.showLogin = true
         this.$nextTick(this.detectloginWebview)
       }
+    },
+    portalOnReady(v) {
+      if (v) {
+        let cb = null
+        while (cb = this.wattingPortalOnReadyCallbacks.shift()) {
+          cb()
+        }
+      }
     }
   },
-  mounted() {
+  async mounted() {
+
+    eventHub.on('dispatch-to-figma', this.send)
+    const preloadsOpt = await ipcRenderer.invoke('get-preloads')
+      .catch(e => {
+        message.error('get preload err [error code p]');
+        setTimeout(() => {
+          location.reload()
+        }, 3000);
+      })
+    this.preloadFile = preloadsOpt['figma']
     this.$nextTick(this.checkLogin)
   },
   methods: {
     checkLogin() {
       if (this.isLogin === null) {
-        this.showPortal = true
+        this.showPortal = true// 先进入文件列表页看看是否能获取到 window.sentryConfig 的信息如果是则已经登录
         this.$nextTick(this.detectPortalIsLogin)
       }
     },
-    // 先打开 portal 看是否已登录 如果是已经登录 则可以直接进入portal 因为webview会共享缓存 app 重新打开也会缓存登录状态
+    // 先打开 portal 看看是否已登录 如果是已经登录 则可以直接进入portal 因为webview会共享缓存 app 重新打开也会缓存登录状态
     detectPortalIsLogin() {
       console.log('detectPortalIsLogin')
       this.$refs.portalWebview.addEventListener('dom-ready', () => {
@@ -59,10 +79,15 @@ export default {
             console.log(`detectPortalIsLogin opt:${JSON.stringify(opt)} url:${oldUrl}`)
             const isLogin = !!(opt && opt.id)
             this.$store.dispatch('setLogin', isLogin)
+            this.portalOnReady = isLogin
             console.log(`detectPortalIsLogin isLogin:${isLogin}`)
           })
           .catch(e => {
             console.error('detectPortalIsLogin executeJavaScript err ', e)
+            message.error('network request [error code 1]');
+            setTimeout(() => {
+              location.reload()
+            }, 5000);
           })
       })
     },
@@ -85,9 +110,21 @@ export default {
       console.log(`isLoginOK `, { old, newer })
       return newer.indexOf('https://www.figma.com/files') >= 0 && old.indexOf('https://www.figma.com/login') >= 0
     },
-    send(eventName, opt) {
-      if (this.$refs.portalWebview) {
-        this.$refs.portalWebview.send(eventName, opt)
+    send(opt) {
+      const callback = () => {
+        this.$nextTick(() => {
+          console.log(`dispatch-to-figma event send ${opt.actionId}`)
+          if (this.$refs.portalWebview) {
+            this.$refs.portalWebview.send('dispatch-to-figma', opt)
+          } else {
+            console.error('portalWebview not found')
+          }
+        })
+      }
+      if (this.portalOnReady) {
+        callback()
+      } else {
+        this.wattingPortalOnReadyCallbacks.push(callback)
       }
     }
   }
@@ -95,3 +132,12 @@ export default {
 
 
 </script>
+<style scoped lang="less">
+.figma-login {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+</style>

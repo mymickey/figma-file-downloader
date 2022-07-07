@@ -1,46 +1,48 @@
-<script  lang="ts">
+<script >
 // This starter template is using Vue 3 <script setup> SFCs
 // Check out https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup
-import HelloWorld from './components/HelloWorld.vue'
-import H1 from './components/H1.vue'
-import Web from './components/Web.vue'
+// import HelloWorld from './components/HelloWorld.vue'
+// import Web from './components/Web.vue'
 import Dl from './components/DownloadFig.vue'
+import Main from './components/Main.vue'
+import { init } from './samples/figmaPageMsg'
+import FigmaLogin from './components/FigmaLogon.vue'
+import { mapGetters, mapState } from 'vuex'
+
 export default {
   components: {
-    H1,
-    Web,
-    HelloWorld,
+    // Web,
+    // HelloWorld,
     Dl,
-  }
+    FigmaLogin,
+    Main,
+  },
+  setup() {
+    init()
+  },
+  computed: {
+    ...mapState(['isLogin'])
+  },
 }
 </script>
 
 <template>
-  <Dl></Dl>
-  <!-- <div class="logo-box">
-    <img style="height:140px;" src="./assets/electron.png">
-    <span />
-    <img style="height:140px;" src="./assets/vite.svg">
-    <span />
-    <img style="height:140px;" src="./assets/vue.png">
-  </div> -->
-  <HelloWorld msg="Hello Vue 3 + TypeScript + Vite" />
-  <H1 />
-  <div class="static-public">
-    Place static files into the <code>src/renderer/public</code> folder
-    <img style="width:90px;" :src="'./images/node.png'">
-  </div>
-  <Web />
+  <FigmaLogin></FigmaLogin>
+  <Dl v-if="isLogin"></Dl>
+
+  <Main v-show="isLogin"></Main>
+
+  <!-- <Web /> -->
 </template>
 
 <style>
 #app {
-  font-family: Avenir, Helvetica, Arial, sans-serif;
+  -webkit-user-select: none;
+
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-align: center;
   color: #2c3e50;
-  margin-top: 60px;
 }
 
 .logo-box {
