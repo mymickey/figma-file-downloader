@@ -13,7 +13,7 @@
   </a-row>
 </template>
 <script>
-import FigmaPortal from './FigmaPortalV2.vue'
+import FigmaPortal from './FigmaEnter.vue'
 import { ArrowRightOutlined } from '@ant-design/icons-vue';
 
 export default {
