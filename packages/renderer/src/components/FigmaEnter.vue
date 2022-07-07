@@ -13,15 +13,15 @@ import { mapGetters } from 'vuex'
 import { message } from 'ant-design-vue';
 
 // const { getters, state, dispatch } = useFileStore()
-const preloadsOpt = await ipcRenderer.invoke('get-preloads')
 export default {
   data() {
+
     return {
       userAgent: UA,
       showPortal: false,
       showLogin: false,
       portalOnReady: false,// ready 后才能给webview发送消息
-      preloadFile: preloadsOpt['figma'],
+      preloadFile: '',
       wattingPortalOnReadyCallbacks: [],// 登录后立即会给webview发消息 但是webview可能还没触发 dom ready,现存在这里晚点发
     }
   },
@@ -34,7 +34,7 @@ export default {
         this.showPortal = true
         this.showLogin = false
         this.$nextTick(this.detectPortalIsLogin)
-      } else if (v === false || old === null ) { // 非常明确的状态告知已经是未登录状态
+      } else if (v === false || old === null) { // 非常明确的状态告知已经是未登录状态
         this.showPortal = false
         this.showLogin = true
         this.$nextTick(this.detectloginWebview)
@@ -49,9 +49,18 @@ export default {
       }
     }
   },
-  mounted() {
-    this.$nextTick(this.checkLogin)
+  async mounted() {
+
     eventHub.on('dispatch-to-figma', this.send)
+    const preloadsOpt = await ipcRenderer.invoke('get-preloads')
+      .catch(e => {
+        message.error('get preload err [error code p]');
+        setTimeout(() => {
+          location.reload()
+        }, 3000);
+      })
+    this.preloadFile = preloadsOpt['figma']
+    this.$nextTick(this.checkLogin)
   },
   methods: {
     checkLogin() {

@@ -12,14 +12,10 @@ import { FILE_STATUS_DL_QUEUE, FILE_STATUS_DL_PROGRESS, MAX_DL_ERROR_MSG } from 
 import { mapState, mapActions, mapGetters } from 'vuex'
 import { defineComponent, ref } from 'vue'
 import { isDev } from '../samples/utils'
-const preloadsOpt = await ipcRenderer.invoke('get-preloads')
 let self = null
 export default {
   mounted() {
-    // const { getters, state, dispatch } = useFileStore()
-
-
-
+  
   },
   setup() {
   },
@@ -27,7 +23,7 @@ export default {
 
     return {
       show: true,
-      preload: preloadsOpt['figma-dl'],
+      preload: '',
       queue: [],
       userAgent: UA,
     }
