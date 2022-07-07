@@ -1,6 +1,6 @@
 {
   "name": "figmaFileDownloader",
-  "version": "1.0.0",
+  "version": "1.0.3",
   "main": "dist/main/index.cjs",
   "author": "mymickey <figmafile.hello@gmail.com>",
   "license": "MIT",
@@ -8,9 +8,7 @@
     "dev": "NODE_ENV='' && node scripts/watch.mjs",
     "prebuild": "vue-tsc --noEmit --p packages/renderer/tsconfig.json && node scripts/build.mjs",
     "build": "electron-builder",
-    "init": "git config core.hooksPath .git/hooks/ && rm -rf .git/hooks && npx simple-git-hooks",
-    "test:e2e": "npx playwright test",
-    "test:e2e:headless": "npx playwright test --headed"
+    "init": "git config core.hooksPath .git/hooks/ && rm -rf .git/hooks && npx simple-git-hooks"
   },
   "engines": {
     "node": ">=14.17.0"
