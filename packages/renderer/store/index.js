@@ -1,7 +1,6 @@
 // store.ts
 
 
-import { InjectionKey } from 'vue'
 import { createStore, Store, useStore } from 'vuex'
 import dayjs from 'dayjs'
 import { accountInfo } from '../api/api.js'
@@ -26,67 +25,67 @@ export const FILE_STATUS_DL_LABEL = {
   [FILE_STATUS_DL_DONE]: "done",
   [FILE_STATUS_DL_ERR]: "err"
 }
-export interface SelectedFolder {
-  selected: string,
-  value: number
-}
+// export interface SelectedFolder {
+//   selected: string,
+//   value: number
+// }
 // 为 store state 声明类型
-export interface State {
-  count: number,
-  fileList: fileItem[],
-  folderList: folderItem[],
-  teams: team[],
-  isLogin: boolean | null,
-  sessionState: any,
-  selectedFolder: SelectedFolder,
-  selectedSetting: boolean,
-  selectedTransfer: boolean,
-  currentFolderTitle: string,
-  downloadPath: string,// 下载
-  isExpired: boolean,// 账户付费时间是否过期
-  expireAt: string,// 账户过期时间
-  currentDlCount: number,// 当前下载总量
-}
+// export interface State {
+//   count: number,
+//   fileList: fileItem[],
+//   folderList: folderItem[],
+//   teams: team[],
+//   isLogin: boolean | null,
+//   sessionState: any,
+//   selectedFolder: SelectedFolder,
+//   selectedSetting: boolean,
+//   selectedTransfer: boolean,
+//   currentFolderTitle: string,
+//   downloadPath: string,// 下载
+//   isExpired: boolean,// 账户付费时间是否过期
+//   expireAt: string,// 账户过期时间
+//   currentDlCount: number,// 当前下载总量
+// }
 
-export interface fileItem {
-  name: string,
-  key: string,
-  is_favorited: boolean,
-  created_at: string,
-  updated_at: string,
-  accessed_at: string,// 最后一次打开的时间
-  thumbnail_url: string,
-  downloadState?: string,
-  folder_id: string,
-  is_recent?: boolean,
-  size?: number,
-  savePath?: string,// 文件下载后的保存位置
-  dl_status?: number, // 下载状态数字常量
-  dl_label: () => string
-  isQueue: () => boolean
-  isProgress: () => boolean
-  isDone: () => boolean
-  isErr: () => boolean,
-  isDefault: () => boolean
-}
-interface folderItem {
-  name: String,
-  id: string,
-  team_id: string,
-  team_name: string,
-  is_draft: boolean
-}
-interface team {
-  id: string,
-  name: string
-}
+// export interface fileItem {
+//   name: string,
+//   key: string,
+//   is_favorited: boolean,
+//   created_at: string,
+//   updated_at: string,
+//   accessed_at: string,// 最后一次打开的时间
+//   thumbnail_url: string,
+//   downloadState?: string,
+//   folder_id: string,
+//   is_recent?: boolean,
+//   size?: number,
+//   savePath?: string,// 文件下载后的保存位置
+//   dl_status?: number, // 下载状态数字常量
+//   dl_label: () => string
+//   isQueue: () => boolean
+//   isProgress: () => boolean
+//   isDone: () => boolean
+//   isErr: () => boolean,
+//   isDefault: () => boolean
+// }
+// interface folderItem {
+//   name: string,
+//   id: string,
+//   team_id: string,
+//   team_name: string,
+//   is_draft: boolean
+// }
+// interface team {
+//   id: string,
+//   name: string
+// }
 
 
 
 // 定义 injection key
-export const key: InjectionKey<Store<State>> = Symbol()
+export const key = Symbol()
 
-export const store = createStore<State>({
+export const store = createStore({
   state: {
     count: 0,
     teams: [],
@@ -95,10 +94,6 @@ export const store = createStore<State>({
     isLogin: null,
     sessionState: {},
     selectedFolder: { selected: SELECTED_ALL, value: 0 },
-    created_at: '',
-    updated_at: '',
-    accessed_at: '',
-    thumbnail_url: '',
     selectedSetting: false,
     selectedTransfer: false,
     downloadState: '',
@@ -123,27 +118,27 @@ export const store = createStore<State>({
     fileTotal(state) {
       return state.fileList.length
     },
-    recentFiles(state: State) {
+    recentFiles(state) {
       return state.fileList.filter(item => item.is_recent)
     },
-    favorites(state: State) {
+    favorites(state) {
       return state.fileList.filter(item => item.is_favorited)
     },
     // 下载队列中
     queueFiles(state) {
       return state.fileList.filter(item => !item.isDefault())
     },
-    drafts(state: State, getters) {
+    drafts(state, getters) {
       const draft = state.folderList.find(item => item.is_draft)
       if (draft) {
         return getters.getFileByFolderId(draft.id)
       }
       return []
     },
-    getFileByFolderId: (state: State) => (id: string): fileItem[] => {
+    getFileByFolderId: (state) => (id) => {
       return state.fileList.filter(item => item.folder_id == id)
     },
-    findFileByKey: (state: State) => (k: string): fileItem => {
+    findFileByKey: (state) => (k) => {
       return state.fileList.find(item => item.key == k)
     },
     currentList(state, getters) {
@@ -210,10 +205,10 @@ export const store = createStore<State>({
     setLogin(state, ok) {
       state.isLogin = ok
     },
-    createFile(state, f: fileItem) {
+    createFile(state, f) {
       state.fileList.push(f)
     },
-    createFolder(state, meta: any) {
+    createFolder(state, meta) {
       const draftId = meta.drafts_folder_id
       state.teams = meta.teams
       state.folderList = meta.folders
@@ -228,7 +223,7 @@ export const store = createStore<State>({
         }
       });
     },
-    changeFileState(state, opt: any) {
+    changeFileState(state, opt) {
       const old = this.getters.findFileByKey(opt.key)
       if (old) {
         for (let p in opt) {
@@ -266,29 +261,29 @@ export const store = createStore<State>({
     setDownloadPath({ commit }, s) {
       commit('setDownloadPath', s)
     },
-    selectedSetting({ commit }, is: boolean) {
+    selectedSetting({ commit }, is) {
       commit('selectedSetting', is)
     },
-    selectedTransfer({ commit }, is: boolean) {
+    selectedTransfer({ commit }, is) {
       commit('selectedTransfer', is)
     },
-    setLogin({ commit }, ok: boolean) {
+    setLogin({ commit }, ok) {
       commit('setLogin', ok)
     },
     sessionState({ commit }, data) {
       commit('sessionState', data)
     },
-    createFile({ commit }, f: any) {
+    createFile({ commit }, f) {
       const old = this.getters.findFileByKey(f.key)
       if (!old) {
         const item = createFile(f)
         commit('createFile', item)
       }
     },
-    createFolder({ commit }, meta: any) {
+    createFolder({ commit }, meta) {
       commit('createFolder', meta)
     },
-    changeFileState({ commit }, opt: any) {
+    changeFileState({ commit }, opt) {
       commit('changeFileState', opt)
     },
     fileDlDone({ commit, getters, dispatch }, { downloadState, key, savePath }) {
@@ -307,10 +302,10 @@ export const store = createStore<State>({
     fileDlProgress({ commit }, key) {
       commit('changeFileState', { key, dl_status: FILE_STATUS_DL_PROGRESS })
     },
-    fileDlErr({ commit }, key: string) {
+    fileDlErr({ commit }, key) {
       commit('changeFileState', { key, dl_status: FILE_STATUS_DL_ERR })
     },
-    fileDlQueue({ commit, getters, dispatch }, key: string) {
+    fileDlQueue({ commit, getters, dispatch }, key) {
       const file = getters.findFileByKey(key)
       if (file && file.ing()) {// 已经在下载中则返回
         return
@@ -322,7 +317,7 @@ export const store = createStore<State>({
       commit('changeFileState', opt)
 
     },
-    selectedFolder({ commit }, sel: SelectedFolder) {
+    selectedFolder({ commit }, sel) {
       commit('selectedFolder', sel)
     },
     // 取账户信息
@@ -358,7 +353,7 @@ export function useFileStore() {
   return useStore(key)
 }
 
-function createFile(item: any) {
+function createFile(item) {
   const isRecent = item.is_recent === true
   const f = {
     key: item.key,
@@ -377,7 +372,7 @@ function createFile(item: any) {
     isDefault: isDefault,
     isProgress: isProgress,
     ing: ing,
-  } as fileItem
+  } 
   return f
 }
 // 下载状态标签

@@ -55,6 +55,12 @@
           <a style="color:gray" href="mailto:figmafile.hello@gmail.com">an issue</a>
         </div>
       </div>
+      <div class="setting-row">
+        <span class="label">Version</span>
+        <div class="content">
+          <span style="color:gray" >{{version}}</span>
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -62,6 +68,7 @@
 import { mapGetters, mapState } from 'vuex'
 import { invokeElectron } from '../samples/utils'
 import { RedoOutlined, PlusOutlined } from '@ant-design/icons-vue';
+import { version } from '../../../../package.json';
 
 export default {
   components: {
@@ -70,7 +77,8 @@ export default {
   },
   data() {
     return {
-      accountRefreshing: false
+      accountRefreshing: false,
+      version,
     }
   },
   computed: {
