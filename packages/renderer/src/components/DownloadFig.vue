@@ -91,7 +91,6 @@ export default {
       this.$refs.wweb && this.$refs.wweb.addEventListener('dom-ready', this.onWebviewReadyExec)
     },
     onWebviewReadyExec() {
-      console.log('ready webview for dl')
       this.$refs.wweb && this.$refs.wweb.executeJavaScript(`
         setTimeout(()=>{
            window.DebuggingHelpers.saveLocalCopy()
@@ -103,7 +102,7 @@ export default {
         const old = this.queue.find(item => item.key == f.key)
         if (!old) {
           this.queue.push(f)
-          console.log('add to queue', f.key)
+          // console.log('add to queue', f.key)
         }
       })
     },
@@ -126,7 +125,7 @@ export default {
       }
     },
     detectIfTiemout(key) {
-      const t = isDev ? 10000 : 60000 * 5
+      const t = isDev ? 10000 : 60000 * 10
       setTimeout(() => {
         const item = this.list.find(item => item.key == key)
         if (!item.isDone()) {

@@ -1,8 +1,11 @@
 <template>
   <a-row class="login-ct">
     <a-col :span="12" class="login-btn-ct">
-      <h1 class="product-title">Figma file master</h1>
-      <a-button>to go Figma login</a-button>
+      <h1 class="product-title" style="margin-top:20px">Figma File Downloader</h1>
+      <a-button>
+        Figma Login
+         <template #icon><ArrowRightOutlined /></template>
+      </a-button>
     </a-col>
     <a-col :span="12">
       <FigmaPortal></FigmaPortal>
@@ -11,10 +14,12 @@
 </template>
 <script>
 import FigmaPortal from './FigmaPortal.vue'
+import { ArrowRightOutlined } from '@ant-design/icons-vue';
 
 export default {
   components: {
-    FigmaPortal
+    FigmaPortal,
+    ArrowRightOutlined
   }
 }
 </script>

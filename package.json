@@ -1,8 +1,8 @@
 {
-  "name": "electron-vue-vite",
+  "name": "figmaFileDownloader",
   "version": "1.0.0",
   "main": "dist/main/index.cjs",
-  "author": "mymickey <xuebi1109@gmail.com>",
+  "author": "mymickey <figmafile.hello@gmail.com>",
   "license": "MIT",
   "scripts": {
     "dev": "NODE_ENV='' && node scripts/watch.mjs",
