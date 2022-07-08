@@ -53,7 +53,7 @@ export default {
         //   customRender: ({ text, record, index }) => index + 1,
         // },
         {
-          title: 'File name',
+          title: 'File Name',
           dataIndex: 'name',
           key: 'name',
           width:'60%'
@@ -64,7 +64,7 @@ export default {
           customRender: ({ text, record, index }) => format(text),
         },
         {
-          title: 'Last viewed',
+          title: 'Last Viewed',
           dataIndex: 'accessed_at',
           customRender: ({ text, record, index }) => format(text),
         },

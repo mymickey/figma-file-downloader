@@ -11,11 +11,11 @@ import { ipcRenderer } from 'electron'
 import { FILE_STATUS_DL_QUEUE, FILE_STATUS_DL_PROGRESS, MAX_DL_ERROR_MSG } from '../../store'
 import { mapState, mapActions, mapGetters } from 'vuex'
 import { defineComponent, ref } from 'vue'
-import { isDev } from '../samples/utils'
+import { isDev, eventHub } from '../samples/utils'
 let self = null
 export default {
   mounted() {
-  
+    eventHub.on('fileAttrChange', this.onTrackFileChange)
   },
   setup() {
   },
@@ -29,18 +29,6 @@ export default {
     }
   },
   watch: {
-    list: {
-      handler(v, old) {
-        self = this// onTrigger 中无法拿到 this
-      },
-      immediate: true,
-      deep: true,
-      onTrigger(e) {
-        if (self) {
-          self.onTrackFileChange(e)
-        }
-      },
-    },
     src(v, old) {
       if (old != v) {
         this.$nextTick(() => {
@@ -55,22 +43,26 @@ export default {
       list: state => state.fileList
     }),
     current() {
-      if (this.queue[0]) {
+      const first = this.queue[0]
+      if (first) {
         let c = this.queue[0]
         const key = c.key
         if (this.canToMaxCountErr(key)) {
+          console.warn('need buy an license', false)
           return
         }
         this.$store.dispatch('fileDlProgress', key)
         this.detectIfTiemout(c.key)
         return c
       }
+      console.log('download list is empty')
     },
     src() {
       let s = ''
       if (this.current) {
         s = `https://www.figma.com/file/${this.current.key}`
       }
+      // console.log('download file src', s)
       return s
     }
   },
@@ -99,6 +91,8 @@ export default {
         if (!old) {
           this.queue.push(f)
           // console.log('add to queue', f.key)
+        } else {
+          console.log('old file can not add to queue', f.key)
         }
       })
     },

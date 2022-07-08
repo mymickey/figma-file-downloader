@@ -80,7 +80,7 @@ export default {
       columns: [
 
         {
-          title: 'File name',
+          title: 'File Name',
           dataIndex: 'name',
           key: 'name',
           width: '80%'

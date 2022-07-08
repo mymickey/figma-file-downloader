@@ -3,6 +3,7 @@ import vue from '@vitejs/plugin-vue'
 import resolve, { lib2esm } from 'vite-plugin-resolve'
 import electron from 'vite-plugin-electron/renderer'
 import pkg from '../../package.json'
+var isProd = process.env./* from mode option */NODE_ENV === 'production'
 
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -69,7 +70,10 @@ export default defineConfig({
   build: {
     outDir: '../../dist/renderer',
     emptyOutDir: true,
-    sourcemap: true,
+    sourcemap: !isProd
+  },
+  esbuild: {
+    drop: ['debugger'],
   },
   server: {
     host: pkg.env.VITE_DEV_SERVER_HOST,

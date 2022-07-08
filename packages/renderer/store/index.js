@@ -4,6 +4,7 @@
 import { createStore, Store, useStore } from 'vuex'
 import dayjs from 'dayjs'
 import { accountInfo } from '../api/api.js'
+import { eventHub } from '../src/samples/utils.ts'
 
 const MAX_DL_COUNT = 5 // 未注册情况下最大下载总数
 export const MAX_DL_ERROR_MSG = 'Maximum count limit,need to buy an license'
@@ -227,7 +228,10 @@ export const store = createStore({
       const old = this.getters.findFileByKey(opt.key)
       if (old) {
         for (let p in opt) {
-          old[p] = opt[p]
+          if (opt[p] != old[p]) {
+            old[p] = opt[p]
+            eventHub.emit('fileAttrChange', { key: p, newValue: opt[p], target: old })
+          }
         }
       }
     },
@@ -372,7 +376,7 @@ function createFile(item) {
     isDefault: isDefault,
     isProgress: isProgress,
     ing: ing,
-  } 
+  }
   return f
 }
 // 下载状态标签
