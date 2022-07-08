@@ -1,20 +1,21 @@
 {
   "name": "figmaFileDownloader",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "main": "dist/main/index.cjs",
   "author": "mymickey <figmafile.hello@gmail.com>",
   "license": "MIT",
   "scripts": {
     "dev": "NODE_ENV='' && node scripts/watch.mjs",
     "prebuild": "vue-tsc --noEmit --p packages/renderer/tsconfig.json && node scripts/build.mjs",
-    "build": "electron-builder -mw",
+    "build": "NODE_ENV='production' && electron-builder -mw --config ./electron-builder.json5",
+    "build-m": "NODE_ENV='production' && electron-builder -m",
     "init": "git config core.hooksPath .git/hooks/ && rm -rf .git/hooks && npx simple-git-hooks"
   },
   "engines": {
     "node": ">=14.17.0"
   },
   "devDependencies": {
-    "@playwright/test": "^1.21.1",
+    "@playwright/test": "^1.23.2",
     "@vitejs/plugin-vue": "^2.3.2",
     "electron": "18.2.0",
     "electron-builder": "^23.0.3",
