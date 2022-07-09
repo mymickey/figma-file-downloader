@@ -5,18 +5,24 @@
   <webview :useragent="userAgent" ref="loginWebview" class='figma-login' allowpopups v-if="showLogin"
     src="https://www.figma.com/login">
   </webview>
+  <div class="loading" v-if="showLoading">
+    <LoadingOutlined :style="{ fontSize: '40px' }" />
+  </div>
 </template>
 <script  >
 import { ipcRenderer } from 'electron'
 import { eventHub, UA } from '../samples/utils'
 import { mapGetters } from 'vuex'
 import { message } from 'ant-design-vue';
+import { LoadingOutlined } from '@ant-design/icons-vue';
 
 // const { getters, state, dispatch } = useFileStore()
 export default {
+  components: { LoadingOutlined },
   data() {
 
     return {
+      showLoading: true,
       userAgent: UA,
       showPortal: false,
       showLogin: false,
@@ -95,6 +101,7 @@ export default {
     detectloginWebview() {
       console.log(`detectloginWebview`)
       this.$refs.loginWebview.addEventListener('dom-ready', () => {
+        this.showLoading = false
         let oldUrl = this.$refs.loginWebview.getURL()
         console.log(`detectloginWebview url:${oldUrl}`)
         this.$refs.loginWebview.addEventListener('did-start-navigation', (event) => {
@@ -133,11 +140,18 @@ export default {
 
 </script>
 <style scoped lang="less">
-.figma-login {
+.figma-login,
+.loading {
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
+}
+
+.loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 </style>
