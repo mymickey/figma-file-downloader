@@ -4,10 +4,12 @@
   "main": "dist/main/index.cjs",
   "author": "mymickey <figmafile.hello@gmail.com>",
   "license": "MIT",
+  "description":"figma file downloader",
   "scripts": {
     "dev": "NODE_ENV='' && node scripts/watch.mjs",
     "prebuild": "vue-tsc --noEmit --p packages/renderer/tsconfig.json && node scripts/build.mjs",
     "build": "NODE_ENV='production' && electron-builder -mw --config ./electron-builder.json5",
+    "build-all":"yarn prebuild && yarn build",
     "build-m": "NODE_ENV='production' && electron-builder -m",
     "init": "git config core.hooksPath .git/hooks/ && rm -rf .git/hooks && npx simple-git-hooks"
   },

@@ -11,12 +11,14 @@
     "dist"
   ],
   "mac": {
+    "icon": "./logo/logo.icns",
     "artifactName": "${productName}_${version}.${ext}",
     "target": [
       "dmg"
     ]
   },
   "win": {
+    "icon": "./logo/logo.ico",
     "target": [
       {
         "target": "nsis",
@@ -25,6 +27,7 @@
         ]
       }
     ],
+     "requestedExecutionLevel": "requireAdministrator",
     "artifactName": "${productName}_${version}.${ext}"
   },
   "nsis": {
