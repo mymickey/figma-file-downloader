@@ -1,5 +1,5 @@
 
-import { app, BrowserWindow, dialog, shell, DownloadItem, ipcMain, session } from 'electron'
+import { app, BrowserWindow, dialog, shell, DownloadItem, ipcMain, session, Menu } from 'electron'
 import { release } from 'os'
 import fs from 'fs'
 import S from 'string'
@@ -43,7 +43,10 @@ if (!app.requestSingleInstanceLock()) {
 process.env['ELECTRON_DISABLE_SECURITY_WARNINGS'] = 'true'
 
 let win: BrowserWindow | null = null
-
+let isAppQuitting = false
+app.on('before-quit', function (evt) {
+  isAppQuitting = true;
+});
 async function createWindow() {
   win = new BrowserWindow({
     title: 'Main window',
@@ -56,9 +59,34 @@ async function createWindow() {
       nodeIntegration: true,
       contextIsolation: false,
       webviewTag: true,
+      devTools: true
     },
+    autoHideMenuBar: true
   })
+  win.setMenuBarVisibility(false)
+  win.setMenu(null)
+  win.removeMenu()
 
+  const customMenus = [
+    { role: 'quit' }
+  ]
+  if (!app.isPackaged) {
+    customMenus.push({ role: 'toggleDevTools' })
+  }
+  Menu.setApplicationMenu(Menu.buildFromTemplate([
+    {
+      label: 'Window',
+      submenu: customMenus
+    }
+  ]))
+  // 避免关闭时候webview被释放
+  app.on('activate', () => { win?.show() })
+  win.on('close', (event) => {
+    if (!isAppQuitting) {
+      event.preventDefault()
+      win?.hide()
+    }
+  })
   if (app.isPackaged) {
     win.loadFile(join(__dirname, '../renderer/index.html'))
   } else {
@@ -246,6 +274,8 @@ ipcMain.handle('call-electron', async (event, action, args) => {
       return existsFileOrDir(args)
     } else if (action == "openBrowser") {
       shell.openExternal(args)
+    } else if (action == 'openDevTools') {
+      win?.webContents.openDevTools()
     }
   }
 

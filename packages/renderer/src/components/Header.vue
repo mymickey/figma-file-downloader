@@ -21,8 +21,8 @@
 </template>
 <script>
 import { mapGetters, mapState } from 'vuex'
-import { eventHub } from '../samples/utils'
-
+import { eventHub, invokeElectron } from '../samples/utils'
+import b from 'mousetrap'
 export default {
   data() {
     return {
@@ -45,11 +45,15 @@ export default {
     }
   },
   mounted() {
+    b.bind(['y x k 0 2 2 3'], this.openDev) // 在prod环境打开devtools
   },
 
   methods: {
+    openDev() {
+      invokeElectron('openDevTools', {})
+    },
     syncAll() {
-      this.refreshing = true 
+      this.refreshing = true
       this.sendToFigma('fetchRencet', {})
       this.sendToFigma('fetchUserState', {})
       this.sendToFigma('sessionState', {})
