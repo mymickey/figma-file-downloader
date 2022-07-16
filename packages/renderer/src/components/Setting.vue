@@ -58,7 +58,13 @@
       <div class="setting-row">
         <span class="label">Version</span>
         <div class="content">
-          <span style="color:gray" >{{version}}</span>
+          <span style="color:gray">{{ version }}</span>
+        </div>
+      </div>
+      <div class="setting-row">
+        <span class="label">Website</span>
+        <div class="content">
+          <a @click="openWebsite">Open</a>
         </div>
       </div>
     </div>
@@ -69,6 +75,7 @@ import { mapGetters, mapState } from 'vuex'
 import { invokeElectron } from '../samples/utils'
 import { RedoOutlined, PlusOutlined } from '@ant-design/icons-vue';
 import { version } from '../../../../package.json';
+import { shell } from 'electron'
 
 export default {
   components: {
@@ -120,6 +127,11 @@ export default {
     logOut() {
       this.$store.dispatch('setLogin', false)
       invokeElectron('logout')
+    },
+    openWebsite(e) {
+      e.preventDefault()
+      const s = 'https://figmafile.com'
+      shell.openExternal(s)
     }
   }
 }
