@@ -35,7 +35,7 @@ export default {
     display: flex;
     justify-content: center;
     align-items: center;
-    border-right: 1px solid #a7a3a3;
+    border-right: 1px solid gray;
     .product-title {
       position: absolute;
       left: 20px;
