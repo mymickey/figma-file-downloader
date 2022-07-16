@@ -3,7 +3,7 @@ import _ from 'lodash'
 import { message } from 'ant-design-vue';
 
 axios.defaults.withCredentials = true
-const baseURL = 'https://figmafile.com/api/'
+const baseURL = 'https://api.figmafile.com/api/'
 let instance = axios.create({
   baseURL,
   timeout: 60000 * 5,
