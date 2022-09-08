@@ -127,6 +127,9 @@ export default {
     logOut() {
       this.$store.dispatch('setLogin', false)
       invokeElectron('logout')
+      setTimeout(() => {
+        location.reload()
+      }, 1000);
     },
     openWebsite(e) {
       e.preventDefault()
