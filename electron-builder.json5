@@ -4,6 +4,7 @@
 {
   "appId": "figmafile.com.app",
   "asar": true,
+  "compression":"maximum",
   "directories": {
     "output": "release/${version}"
   },

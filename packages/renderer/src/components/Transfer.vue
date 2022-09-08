@@ -1,6 +1,6 @@
 <template>
   <div class="file-header">
-    <div class="title">Transfers</div>
+    <div class="title">Download</div>
   </div>
   <div class="list">
     <a-table :dataSource="currentList" :columns="columns" :pagination="false" :scroll="{ y: 'calc(100vh - 187px)' }">

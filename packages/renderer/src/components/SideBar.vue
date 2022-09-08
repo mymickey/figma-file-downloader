@@ -63,7 +63,7 @@
           <template #icon>
             <DownloadOutlined />
           </template>
-          <span>Transfers</span>
+          <span>Download</span>
           <span class="folder-in-total">{{ queueFiles.length }}</span>
         </a-menu-item>
       </a-menu>
