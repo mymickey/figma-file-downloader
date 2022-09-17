@@ -1,6 +1,6 @@
 {
   "name": "figmaFileDownloader",
-  "version": "1.0.52",
+  "version": "1.0.53",
   "main": "dist/main/index.cjs",
   "author": "mymickey <figmafile.hello@gmail.com>",
   "license": "MIT",
@@ -53,6 +53,7 @@
     "sequential-task-queue": "^1.2.1",
     "string": "^3.3.3",
     "timeago.js": "^4.0.2",
+    "uuid": "^9.0.0",
     "vuex": "^4.0.2"
   }
 }

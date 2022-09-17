@@ -28,6 +28,7 @@ import SideBar from './SideBar.vue'
 import Setting from './Setting.vue'
 import Transfer from './Transfer.vue'
 import { mapState, mapGetters } from 'vuex'
+import { gaSend } from '../samples/ga'
 
 export default {
   components: {
@@ -39,6 +40,10 @@ export default {
   },
   computed: {
     ...mapState(['selectedSetting', 'selectedTransfer'])
+  },
+  mounted() {
+    console.log(gaSend)
+    gaSend('main')
   }
 }
 </script>

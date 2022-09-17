@@ -5,6 +5,7 @@ import { createStore, Store, useStore } from 'vuex'
 import dayjs from 'dayjs'
 import { accountInfo } from '../api/api.js'
 import { eventHub } from '../src/samples/utils.ts'
+import { gaSend } from '../src/samples/ga'
 
 const MAX_DL_COUNT = 5 // 未注册情况下最大下载总数
 export const MAX_DL_ERROR_MSG = 'Maximum count limit,need to buy an license'
@@ -291,6 +292,9 @@ export const store = createStore({
       commit('changeFileState', opt)
     },
     fileDlDone({ commit, getters, dispatch }, { downloadState, key, savePath }) {
+      if (downloadState) {
+        gaSend('file-dl-' + downloadState)
+      }
       if (downloadState == 'completed') {
         commit('changeFileState', {
           key,

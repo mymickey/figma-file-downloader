@@ -23,6 +23,8 @@
 import { mapGetters, mapState } from 'vuex'
 import { eventHub, invokeElectron } from '../samples/utils'
 import b from 'mousetrap'
+import { gaSend } from '../samples/ga'
+
 export default {
   data() {
     return {
@@ -42,6 +44,9 @@ export default {
     },
     isLogin(v) {
       v && this.$nextTick(this.syncAll)
+    },
+    currentFolderTitle(v){
+      gaSend(v)
     }
   },
   mounted() {
