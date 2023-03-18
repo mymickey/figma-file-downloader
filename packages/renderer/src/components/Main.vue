@@ -42,7 +42,6 @@ export default {
     ...mapState(['selectedSetting', 'selectedTransfer'])
   },
   mounted() {
-    console.log(gaSend)
     gaSend('main')
   }
 }

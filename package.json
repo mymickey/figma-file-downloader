@@ -53,6 +53,7 @@
     "sequential-task-queue": "^1.2.1",
     "string": "^3.3.3",
     "timeago.js": "^4.0.2",
+    "universal-analytics": "^0.5.3",
     "uuid": "^9.0.0",
     "vuex": "^4.0.2"
   }
