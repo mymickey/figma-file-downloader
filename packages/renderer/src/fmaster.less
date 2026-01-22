@@ -1,0 +1,138 @@
+@import '~ant-design-vue/dist/antd.less'; // 引入官方提供的 less 样式入口文件
+
+html {
+  /* stylelint-disable max-line-length */
+  font-family: -apple-system, BlinkMacSystemFont, Roboto, "Segoe UI", "Helvetica Neue", "PingFang SC", "Noto Sans", "Noto Sans CJK SC", "Microsoft YaHei", "微软雅黑", sans-serif;
+  /* stylelint-enable max-line-length */
+  font-feature-settings: "tnum";
+  font-variant: tabular-nums;
+}
+
+.ant-menu-item-group-title {
+  padding: 5px 16px; // 子菜单sub title 样式
+}
+
+.ant-menu-vertical .ant-menu-item::after,
+.ant-menu-vertical-left .ant-menu-item::after,
+.ant-menu-vertical-right .ant-menu-item::after,
+.ant-menu-inline .ant-menu-item::after {
+  display: none // 菜单被选中后右边的边框
+}
+
+// @blue-1:#e3e3e5;
+@primary-color: #000000;
+@primary-1: #e3e3e5; // side bar selected bg color
+@menu-icon-size: 16px;
+
+
+
+.ant-menu-item.ant-menu-item-selected .ant-menu-title-content {
+  // side bar menu item 选中文字
+  font-weight: 500;
+  font-size: 14px;
+}
+
+.ant-menu-inline {
+  border: none;
+}
+
+.ant-table-thead>tr>th {
+  padding: 8px 16px;
+}
+
+.ant-table-thead>tr>th:not(:last-child):not(.ant-table-selection-column):not(.ant-table-row-expand-icon-cell):not([colspan])::before {
+  display: none;
+}
+
+.ant-table-thead>tr>th {
+  background: none;
+  color: rgb(0 0 0 / 42%);
+  font-size: 12px;
+}
+
+.ant-table-tbody>tr>td {
+  padding: 12px 16px;
+}
+
+.ant-menu-item.ant-menu-item-active {
+  // side bar item hover
+  background-color: #e3e3e585;
+}
+
+.ant-menu .ant-divider-horizontal {
+  // 菜单里面的分割线
+  width: 80%;
+  min-width: 80%;
+  margin:15px auto;
+}
+.ant-menu-inline .ant-menu-item:not(:last-child),
+.ant-menu-inline > .ant-menu-item{
+  // sidebar 每个菜单项上下margin
+  margin-bottom: 0;
+  margin-top: 0;
+}
+.ant-menu::after{
+  // 消除子菜单可能出现的 不知为什么的边距
+  display: none;
+}
+
+//软件公共样式
+.file-header {
+  padding-top: 50px;
+  padding-bottom:20px ;
+  display: flex;
+  justify-content: space-between;
+  .title{
+    font-size: 20px;
+    font-weight: 500;
+  }
+}
+
+// 文件列表样式
+.name-ct {
+  display: flex;
+  justify-content: flex-start;
+  align-items: flex-start;
+  position: relative;
+
+  .thumb {
+
+    height: 24px;
+    width: 24px;
+    min-width: 24px;
+    min-height: 24px;
+
+    border-radius: 2px;
+    background-size: contain;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-color: rgb(229, 229, 229);
+  }
+
+  .name {
+    margin-left: 10px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .action-ct {
+    display: none;
+    cursor: pointer;
+    position: absolute;
+    right:-15px;
+    top:0;
+    background-color: #fafafa;
+    padding-left: 10px;
+  }
+
+  
+}
+
+.ant-table-cell-row-hover {
+  .action-ct {
+    display: block;
+  }
+}

@@ -1,0 +1,40 @@
+/**
+ * @see https://www.electron.build/configuration/configuration
+ */
+{
+  "appId": "figmafile.com.app",
+  "asar": true,
+  "compression":"maximum",
+  "directories": {
+    "output": "release/${version}"
+  },
+  "files": [
+    "dist"
+  ],
+  "mac": {
+    "icon": "./logo/logo.icns",
+    "artifactName": "${productName}_${version}.${ext}",
+    "target": [
+      "dmg"
+    ]
+  },
+  "win": {
+    "icon": "./logo/logo.ico",
+    "target": [
+      {
+        "target": "nsis",
+        "arch": [
+          "x64"
+        ]
+      }
+    ],
+     "requestedExecutionLevel": "requireAdministrator",
+    "artifactName": "${productName}_${version}.${ext}"
+  },
+  "nsis": {
+    "oneClick": false,
+    "perMachine": false,
+    "allowToChangeInstallationDirectory": true,
+    "deleteAppDataOnUninstall": false
+  }
+}

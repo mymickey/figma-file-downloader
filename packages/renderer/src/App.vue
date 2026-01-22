@@ -1,0 +1,71 @@
+<script >
+// This starter template is using Vue 3 <script setup> SFCs
+// Check out https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup
+// import HelloWorld from './components/HelloWorld.vue'
+// import Web from './components/Web.vue'
+import Dl from './components/DownloadFig.vue'
+import Main from './components/Main.vue'
+import { init } from './samples/figmaPageMsg'
+import FigmaLogin from './components/FigmaLogon.vue'
+import { mapGetters, mapState } from 'vuex'
+
+export default {
+  components: {
+    // Web,
+    // HelloWorld,
+    Dl,
+    FigmaLogin,
+    Main,
+  },
+  setup() {
+    init()
+  },
+  computed: {
+    ...mapState(['isLogin'])
+  },
+}
+</script>
+
+<template>
+  <FigmaLogin></FigmaLogin>
+  <Dl v-if="isLogin"></Dl>
+
+  <Main v-show="isLogin"></Main>
+
+  <!-- <Web /> -->
+</template>
+
+<style>
+#app {
+  -webkit-user-select: none;
+
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-align: center;
+  color: #2c3e50;
+}
+
+.logo-box {
+  display: flex;
+  width: 100%;
+  justify-content: center;
+}
+
+.logo-box span {
+  width: 74px;
+}
+
+.static-public {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.static-public code {
+  background-color: #eee;
+  padding: 2px 4px;
+  margin: 0 4px;
+  border-radius: 4px;
+  color: #304455;
+}
+</style>
